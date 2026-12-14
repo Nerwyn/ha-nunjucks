@@ -54,13 +54,13 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
             };
             const registries = ['labelRegistry', 'repairsIssues'];
             for (const registry of registries) {
-                (window.haNunjucks[registry].fetchRegistry(hass),
-                    hass.connection.subscribeEvents(() => {
-                        clearTimeout(window.haNunjucks[registry].timeout);
-                        window.haNunjucks[registry].timeout = setTimeout(() => {
-                            window.haNunjucks[registry].fetchRegistry(hass);
-                        }, 500);
-                    }, window.haNunjucks[registry].updateEvent));
+                window.haNunjucks[registry].fetchRegistry(hass);
+                hass.connection.subscribeEvents(() => {
+                    clearTimeout(window.haNunjucks[registry].timeout);
+                    window.haNunjucks[registry].timeout = setTimeout(() => {
+                        window.haNunjucks[registry].fetchRegistry(hass);
+                    }, 500);
+                }, window.haNunjucks[registry].updateEvent);
             }
             hass.connection.subscribeEvents(() => refetchEntityRegistry(500), 'entity_registry_updated');
             // Changes made while disconnected, such as during a restart, send no events
