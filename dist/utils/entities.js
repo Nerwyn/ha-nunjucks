@@ -1,5 +1,5 @@
 export async function fetchEntityRegistry(hass) {
-    // TODO: use the config_entry_ids filter of config/entity_registry/list once https://github.com/home-assistant/core/pull/197726 is released
+    // TODO: use a config_entry_ids filter of config/entity_registry/list if Core gets one. https://github.com/home-assistant/core/pull/197726 had it but dropped it because no frontend code used it, so it needs a new Core pull request.
     const entities = await hass.connection.sendMessagePromise({
         type: 'config/entity_registry/list',
     });
