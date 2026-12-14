@@ -49,7 +49,8 @@ export async function initRegistry(
 	try {
 		await config.fetchRegistry(window.haNunjucks.hass);
 	} catch {
-		config.initialized = false;
+		// A fetch that succeeded in the meantime replaced the registry object
+		window.haNunjucks[registry].initialized = false;
 	}
 }
 

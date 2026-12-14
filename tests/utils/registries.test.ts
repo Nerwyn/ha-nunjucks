@@ -166,5 +166,35 @@ describe('async registries', () => {
 				hass.connection.sendMessagePromise = send;
 			}
 		});
+
+		it('should be fetched again the next time it is needed after a failed fetch overlaps one that succeeds', async () => {
+			const send = hass.connection.sendMessagePromise;
+			let fetches = 0;
+			hass.connection.sendMessagePromise = <Result>(message: MessageBase) => {
+				if (message.type != registries.labelRegistry.message || fetches >= 2) {
+					return send<Result>(message);
+				}
+				// The first label fetch succeeds before the second one fails
+				const fetch = ++fetches;
+				return wait(fetch * 20).then(() =>
+					fetch == 1 ? send<Result>(message) : Promise.reject(message),
+				) as Promise<Result>;
+			};
+			try {
+				for (const _ of [1, 2]) {
+					emit('ready');
+					await wait();
+				}
+				await wait(60);
+				assert.equal(fetches, 2);
+
+				const count = sent(registries.labelRegistry.message);
+				renderTemplate(hass, '{{ labels() }}');
+				await wait();
+				assert.equal(sent(registries.labelRegistry.message), count + 1);
+			} finally {
+				hass.connection.sendMessagePromise = send;
+			}
+		});
 	});
 });
