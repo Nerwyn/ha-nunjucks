@@ -2,7 +2,7 @@ import { HomeAssistant } from '../models/interfaces/hass';
 import { EntityRegistryEntry } from '../models/interfaces/registries';
 
 export async function fetchEntityRegistry(hass: HomeAssistant) {
-	// TODO: use a config_entry_ids filter of config/entity_registry/list if Core gets one. https://github.com/home-assistant/core/pull/197726 had it but dropped it because no frontend code used it, so it needs a new Core pull request.
+	// TODO: fetch only the entities of the config entry once config/entity_registry/list can filter by config entry.
 	const entities: EntityRegistryEntry[] =
 		await hass.connection.sendMessagePromise({
 			type: 'config/entity_registry/list',
