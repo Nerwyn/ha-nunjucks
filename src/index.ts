@@ -75,13 +75,13 @@ if (
 					'repairsIssues',
 				] as const;
 				for (const registry of registries) {
-					(window.haNunjucks[registry].fetchRegistry(hass),
-						hass.connection.subscribeEvents(() => {
-							clearTimeout(window.haNunjucks[registry].timeout);
-							window.haNunjucks[registry].timeout = setTimeout(() => {
-								window.haNunjucks[registry].fetchRegistry(hass);
-							}, 500);
-						}, window.haNunjucks[registry].updateEvent));
+					window.haNunjucks[registry].fetchRegistry(hass);
+					hass.connection.subscribeEvents(() => {
+						clearTimeout(window.haNunjucks[registry].timeout);
+						window.haNunjucks[registry].timeout = setTimeout(() => {
+							window.haNunjucks[registry].fetchRegistry(hass);
+						}, 500);
+					}, window.haNunjucks[registry].updateEvent);
 				}
 
 				subscribeConfigEntries(hass);

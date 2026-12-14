@@ -62,13 +62,13 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                 'repairsIssues',
             ];
             for (const registry of registries) {
-                (window.haNunjucks[registry].fetchRegistry(hass),
-                    hass.connection.subscribeEvents(() => {
-                        clearTimeout(window.haNunjucks[registry].timeout);
-                        window.haNunjucks[registry].timeout = setTimeout(() => {
-                            window.haNunjucks[registry].fetchRegistry(hass);
-                        }, 500);
-                    }, window.haNunjucks[registry].updateEvent));
+                window.haNunjucks[registry].fetchRegistry(hass);
+                hass.connection.subscribeEvents(() => {
+                    clearTimeout(window.haNunjucks[registry].timeout);
+                    window.haNunjucks[registry].timeout = setTimeout(() => {
+                        window.haNunjucks[registry].fetchRegistry(hass);
+                    }, 500);
+                }, window.haNunjucks[registry].updateEvent);
             }
             subscribeConfigEntries(hass);
             // Number and datetime translators
