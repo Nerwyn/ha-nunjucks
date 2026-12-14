@@ -61,7 +61,6 @@ export function label_areas(hass: HomeAssistant, label_name_or_id: string) {
 		const areaIds = [];
 		let labelId: string | undefined = undefined;
 		if (label_name_or_id) {
-			initRegistry('labelRegistry');
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;
 			} else {
@@ -87,7 +86,6 @@ export function label_devices(hass: HomeAssistant, label_name_or_id: string) {
 	try {
 		const deviceIds = [];
 		if (label_name_or_id) {
-			initRegistry('labelRegistry');
 			let labelId: string | undefined = undefined;
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;
@@ -114,7 +112,6 @@ export function label_entities(hass: HomeAssistant, label_name_or_id: string) {
 	try {
 		const entityIds = [];
 		if (label_name_or_id) {
-			initRegistry('labelRegistry');
 			let labelId: string | undefined = undefined;
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;

@@ -48,7 +48,6 @@ export function label_areas(hass, label_name_or_id) {
         const areaIds = [];
         let labelId = undefined;
         if (label_name_or_id) {
-            initRegistry('labelRegistry');
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;
             }
@@ -75,7 +74,6 @@ export function label_devices(hass, label_name_or_id) {
     try {
         const deviceIds = [];
         if (label_name_or_id) {
-            initRegistry('labelRegistry');
             let labelId = undefined;
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;
@@ -103,7 +101,6 @@ export function label_entities(hass, label_name_or_id) {
     try {
         const entityIds = [];
         if (label_name_or_id) {
-            initRegistry('labelRegistry');
             let labelId = undefined;
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;
