@@ -2,7 +2,7 @@ import nunjucks from 'nunjucks';
 import packageInfo from '../package.json';
 import { addFilters } from './filters';
 import { addGlobals } from './globals';
-import { handleWhenReady } from './helpers';
+import { handleWhenReady, initRegistry } from './helpers';
 import { addTests } from './tests';
 import { subscribeConfigEntries } from './utils/config_entry';
 import { fetchEntityRegistry } from './utils/entities';
@@ -67,7 +67,9 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                     if (window.haNunjucks[registry].initialized) {
                         clearTimeout(window.haNunjucks[registry].timeout);
                         window.haNunjucks[registry].timeout = setTimeout(() => {
-                            window.haNunjucks[registry].fetchRegistry(hass);
+                            // If this fails, the next function that needs the registry fetches it again
+                            window.haNunjucks[registry].initialized = false;
+                            initRegistry(registry);
                         }, delay);
                     }
                 };

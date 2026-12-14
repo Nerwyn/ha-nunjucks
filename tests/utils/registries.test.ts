@@ -140,5 +140,31 @@ describe('async registries', () => {
 				counts.map((count) => count + 1),
 			);
 		});
+
+		it('should be fetched again the next time it is needed after fetching it again fails', async () => {
+			const unhandled: unknown[] = [];
+			const onUnhandled = (reason: unknown) => unhandled.push(reason);
+			process.on('unhandledRejection', onUnhandled);
+			const send = hass.connection.sendMessagePromise;
+			// The first registry fetched on reconnecting is the label registry
+			hass.connection.sendMessagePromise = <Result>(message: MessageBase) => {
+				hass.connection.sendMessagePromise = send;
+				return Promise.reject(message) as Promise<Result>;
+			};
+			try {
+				emit('ready');
+				await wait();
+				assert.equal(hass.connection.sendMessagePromise, send);
+				assert.deepEqual(unhandled, []);
+
+				const count = sent(registries.labelRegistry.message);
+				renderTemplate(hass, '{{ labels() }}');
+				await wait();
+				assert.equal(sent(registries.labelRegistry.message), count + 1);
+			} finally {
+				process.off('unhandledRejection', onUnhandled);
+				hass.connection.sendMessagePromise = send;
+			}
+		});
 	});
 });
