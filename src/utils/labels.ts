@@ -1,3 +1,4 @@
+import { initRegistry } from '../helpers';
 import { HomeAssistant } from '../models/interfaces/hass';
 import { LabelRegistryEntry } from '../models/interfaces/registries';
 
@@ -26,6 +27,7 @@ export async function fetchLabelRegistry(hass: HomeAssistant) {
 export function labels(hass: HomeAssistant, lookup_value?: string) {
 	try {
 		if (!lookup_value) {
+			initRegistry('labelRegistry');
 			return Object.keys(window.haNunjucks.labelRegistry.labelId);
 		}
 		return (
@@ -40,14 +42,17 @@ export function labels(hass: HomeAssistant, lookup_value?: string) {
 }
 
 export function label_id(lookup_value: string) {
+	initRegistry('labelRegistry');
 	return window.haNunjucks.labelRegistry.name2LabelId[lookup_value];
 }
 
 export function label_name(lookup_value: string) {
+	initRegistry('labelRegistry');
 	return window.haNunjucks.labelRegistry.labelId[lookup_value]?.name;
 }
 
 export function label_description(lookup_value: string) {
+	initRegistry('labelRegistry');
 	return window.haNunjucks.labelRegistry.labelId[lookup_value]?.description;
 }
 
@@ -56,6 +61,7 @@ export function label_areas(hass: HomeAssistant, label_name_or_id: string) {
 		const areaIds = [];
 		let labelId: string | undefined = undefined;
 		if (label_name_or_id) {
+			initRegistry('labelRegistry');
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;
 			} else {
@@ -81,6 +87,7 @@ export function label_devices(hass: HomeAssistant, label_name_or_id: string) {
 	try {
 		const deviceIds = [];
 		if (label_name_or_id) {
+			initRegistry('labelRegistry');
 			let labelId: string | undefined = undefined;
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;
@@ -107,6 +114,7 @@ export function label_entities(hass: HomeAssistant, label_name_or_id: string) {
 	try {
 		const entityIds = [];
 		if (label_name_or_id) {
+			initRegistry('labelRegistry');
 			let labelId: string | undefined = undefined;
 			if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
 				labelId = label_name_or_id;

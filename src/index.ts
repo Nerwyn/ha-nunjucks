@@ -8,7 +8,7 @@ import { handleWhenReady } from './helpers';
 import { IHaNunjucks } from './models/types';
 import { addTests } from './tests';
 import { subscribeConfigEntries } from './utils/config_entry';
-import { entityRegistry, refetchEntityRegistry } from './utils/entities';
+import { fetchEntityRegistry } from './utils/entities';
 import { fetchRepairsIssues } from './utils/issues';
 import { fetchLabelRegistry } from './utils/labels';
 import { getNumberFormatter, getTimeFormatter } from './utils/state_translated';
@@ -24,7 +24,7 @@ if (
 		version: packageInfo.version,
 		states: {},
 		labelRegistry: {},
-		entityRegistry,
+		entityRegistry: {},
 		configEntries: {},
 		repairsIssues: {},
 	} as IHaNunjucks;
@@ -46,13 +46,17 @@ if (
 				window.haNunjucks = {
 					...window.haNunjucks,
 					hass,
-					// An older ha-nunjucks copy initialized in between may have replaced it
-					entityRegistry,
 					labelRegistry: {
 						updateEvent: 'label_registry_updated',
 						fetchRegistry: fetchLabelRegistry,
 						labelId: {},
 						name2LabelId: {},
+					},
+					entityRegistry: {
+						updateEvent: 'entity_registry_updated',
+						fetchRegistry: fetchEntityRegistry,
+						entityId2ConfigEntryId: {},
+						configEntryId2EntityIds: {},
 					},
 					repairsIssues: {
 						updateEvent: 'repairs_issue_registry_updated',
@@ -65,25 +69,29 @@ if (
 					},
 				};
 
-				const registries = ['labelRegistry', 'repairsIssues'] as const;
+				const registries = [
+					'labelRegistry',
+					'entityRegistry',
+					'repairsIssues',
+				] as const;
 				for (const registry of registries) {
-					window.haNunjucks[registry].fetchRegistry(hass);
-					hass.connection.subscribeEvents(() => {
-						clearTimeout(window.haNunjucks[registry].timeout);
-						window.haNunjucks[registry].timeout = setTimeout(() => {
-							window.haNunjucks[registry].fetchRegistry(hass);
-						}, 500);
-					}, window.haNunjucks[registry].updateEvent);
+					// Registries are fetched when a function first needs them
+					const refetchRegistry = (delay: number) => {
+						if (window.haNunjucks[registry].initialized) {
+							clearTimeout(window.haNunjucks[registry].timeout);
+							window.haNunjucks[registry].timeout = setTimeout(() => {
+								window.haNunjucks[registry].fetchRegistry(hass);
+							}, delay);
+						}
+					};
+					hass.connection.subscribeEvents(
+						() => refetchRegistry(500),
+						window.haNunjucks[registry].updateEvent,
+					);
+					// Changes made while disconnected, such as during a restart, send no events
+					hass.connection.addEventListener('ready', () => refetchRegistry(0));
 				}
 
-				hass.connection.subscribeEvents(
-					() => refetchEntityRegistry(500),
-					'entity_registry_updated',
-				);
-				// Changes made while disconnected, such as during a restart, send no events
-				hass.connection.addEventListener('ready', () =>
-					refetchEntityRegistry(0),
-				);
 				subscribeConfigEntries(hass);
 
 				// Number and datetime translators

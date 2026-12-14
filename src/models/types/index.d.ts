@@ -13,6 +13,8 @@ interface RegistryConfig {
 	updateEvent: string;
 	fetchRegistry: CallableFunction;
 	timeout?: NodeJS.Timeout;
+	/** Set when a function first needs the registry, which is only fetched then */
+	initialized?: boolean;
 }
 
 export interface IHaNunjucks {
@@ -32,10 +34,9 @@ export interface IHaNunjucks {
 		labelId: Record<string, LabelRegistryEntry>;
 		name2LabelId: Record<string, string>;
 	};
-	entityRegistry: {
-		fetchRegistry: () => void;
-		readonly entityId2ConfigEntryId: Record<string, string>;
-		readonly configEntryId2EntityIds: Record<string, string[]>;
+	entityRegistry: RegistryConfig & {
+		entityId2ConfigEntryId: Record<string, string>;
+		configEntryId2EntityIds: Record<string, string[]>;
 	};
 	repairsIssues: RegistryConfig & {
 		issues: Record<string, RepairsIssue>;

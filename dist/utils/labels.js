@@ -1,3 +1,4 @@
+import { initRegistry } from '../helpers';
 export async function fetchLabelRegistry(hass) {
     const labels = await hass.connection.sendMessagePromise({
         type: 'config/label_registry/list',
@@ -18,6 +19,7 @@ export async function fetchLabelRegistry(hass) {
 export function labels(hass, lookup_value) {
     try {
         if (!lookup_value) {
+            initRegistry('labelRegistry');
             return Object.keys(window.haNunjucks.labelRegistry.labelId);
         }
         return (hass.entities[lookup_value]?.labels ??
@@ -30,12 +32,15 @@ export function labels(hass, lookup_value) {
     }
 }
 export function label_id(lookup_value) {
+    initRegistry('labelRegistry');
     return window.haNunjucks.labelRegistry.name2LabelId[lookup_value];
 }
 export function label_name(lookup_value) {
+    initRegistry('labelRegistry');
     return window.haNunjucks.labelRegistry.labelId[lookup_value]?.name;
 }
 export function label_description(lookup_value) {
+    initRegistry('labelRegistry');
     return window.haNunjucks.labelRegistry.labelId[lookup_value]?.description;
 }
 export function label_areas(hass, label_name_or_id) {
@@ -43,6 +48,7 @@ export function label_areas(hass, label_name_or_id) {
         const areaIds = [];
         let labelId = undefined;
         if (label_name_or_id) {
+            initRegistry('labelRegistry');
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;
             }
@@ -69,6 +75,7 @@ export function label_devices(hass, label_name_or_id) {
     try {
         const deviceIds = [];
         if (label_name_or_id) {
+            initRegistry('labelRegistry');
             let labelId = undefined;
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;
@@ -96,6 +103,7 @@ export function label_entities(hass, label_name_or_id) {
     try {
         const entityIds = [];
         if (label_name_or_id) {
+            initRegistry('labelRegistry');
             let labelId = undefined;
             if (window.haNunjucks.labelRegistry.labelId[label_name_or_id]) {
                 labelId = label_name_or_id;

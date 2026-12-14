@@ -1,97 +1,28 @@
 import { MessageBase } from 'home-assistant-js-websocket';
 import { HomeAssistant } from '../src/models/interfaces/hass';
-import { EntityRegistryEntry } from '../src/models/interfaces/registries';
-
-export const entityRegistry = [
-	{
-		area_id: null,
-		categories: {},
-		config_entry_id: '6e90d52c9ed31698e6be9a5b2df42c74',
-		config_subentry_id: null,
-		created_at: 0,
-		device_id: 'b482c9c4c6b862ba6e0c9a5560310ca1',
-		disabled_by: null,
-		entity_category: null,
-		entity_id: 'light.ceiling_bulb_1',
-		has_entity_name: true,
-		hidden_by: 'integration',
-		icon: 'mdi:lightbulb',
-		id: '02b06ad433b826ebbaf8c731be9f84a2',
-		labels: [],
-		modified_at: 0,
-		name: 'Ceiling Light 1',
-		options: {
-			conversation: {
-				should_expose: false,
-			},
-		},
-		original_name: null,
-		platform: 'meross_lan',
-		translation_key: null,
-		unique_id: '2010230039678090831848e1e9375232_0',
-		aliases: [],
-		capabilities: {
-			min_color_temp_kelvin: 2700,
-			max_color_temp_kelvin: 6500,
-			min_mireds: 153,
-			max_mireds: 370,
-			supported_color_modes: ['color_temp', 'rgb'],
-		},
-		device_class: null,
-		original_device_class: null,
-		original_icon: null,
-	},
-	{
-		area_id: null,
-		categories: {},
-		config_entry_id: 'b2a208c58f6ed7b83b83e0ced9392303',
-		config_subentry_id: null,
-		created_at: 0,
-		device_id: '65471c4bd1b66fe48a51df2c29e3cc36',
-		disabled_by: null,
-		entity_category: null,
-		entity_id: 'light.ceiling_bulb_2',
-		has_entity_name: true,
-		hidden_by: 'integration',
-		icon: 'mdi:lightbulb',
-		id: '0601c97c3308c3a719954215c0a487f0',
-		labels: [],
-		modified_at: 0,
-		name: 'Ceiling Light 2',
-		options: {
-			conversation: {
-				should_expose: false,
-			},
-		},
-		original_name: null,
-		platform: 'meross_lan',
-		translation_key: null,
-		unique_id: '2010237843735090831848e1e9378766_0',
-		aliases: [],
-		capabilities: {
-			min_color_temp_kelvin: 2700,
-			max_color_temp_kelvin: 6500,
-			min_mireds: 153,
-			max_mireds: 370,
-			supported_color_modes: ['color_temp', 'rgb'],
-		},
-		device_class: null,
-		original_device_class: null,
-		original_icon: null,
-	},
-	{
-		config_entry_id: '4f5b4f0bd3e1a5f6e1c1d3c2b8a9e7d6',
-		device_id: '1c81fa4a8d5d3bbc8a9fcf3b9b88b178',
-		entity_id: 'sensor.driveway_light_1_energy',
-		platform: 'integration',
-	},
-] as unknown as EntityRegistryEntry[];
 
 // Types of the messages sent with hass.connection.sendMessagePromise
 export const sentMessages: string[] = [];
+// The ones sent while ha-nunjucks initialized, before the tests
+export const initMessages: string[] = [];
 
-// Callbacks of hass.connection.subscribeEvents and hass.connection.addEventListener
-export const eventCallbacks: Record<string, (event?: unknown) => void> = {};
+// Callbacks of the events hass.connection.subscribeEvents and hass.connection.addEventListener listen for
+export const eventCallbacks: Record<string, (() => void)[]> = {};
+
+const emptyRegistries = {
+	labelRegistry: { labelId: {}, name2LabelId: {} },
+	entityRegistry: { entityId2ConfigEntryId: {}, configEntryId2EntityIds: {} },
+	repairsIssues: { issues: {} },
+};
+
+// Forget a registry and its data, as if no function had needed it yet
+export function resetRegistry(registry: keyof typeof emptyRegistries) {
+	clearTimeout(window.haNunjucks[registry].timeout);
+	Object.assign(window.haNunjucks[registry], {
+		initialized: false,
+		...emptyRegistries[registry],
+	});
+}
 
 export const hass: HomeAssistant = {
 	states: {
@@ -459,7 +390,7 @@ export const hass: HomeAssistant = {
 	connected: true,
 	connection: {
 		connected: true,
-		sendMessagePromise: (message: MessageBase): unknown => {
+		sendMessagePromise: (message: MessageBase) => {
 			sentMessages.push(message.type);
 			switch (message.type) {
 				case 'repairs/list_issues':
@@ -504,7 +435,90 @@ export const hass: HomeAssistant = {
 						],
 					};
 				case 'config/entity_registry/list':
-					return entityRegistry;
+					return [
+						{
+							area_id: null,
+							categories: {},
+							config_entry_id: '6e90d52c9ed31698e6be9a5b2df42c74',
+							config_subentry_id: null,
+							created_at: 0,
+							device_id: 'b482c9c4c6b862ba6e0c9a5560310ca1',
+							disabled_by: null,
+							entity_category: null,
+							entity_id: 'light.ceiling_bulb_1',
+							has_entity_name: true,
+							hidden_by: 'integration',
+							icon: 'mdi:lightbulb',
+							id: '02b06ad433b826ebbaf8c731be9f84a2',
+							labels: [],
+							modified_at: 0,
+							name: 'Ceiling Light 1',
+							options: {
+								conversation: {
+									should_expose: false,
+								},
+							},
+							original_name: null,
+							platform: 'meross_lan',
+							translation_key: null,
+							unique_id: '2010230039678090831848e1e9375232_0',
+							aliases: [],
+							capabilities: {
+								min_color_temp_kelvin: 2700,
+								max_color_temp_kelvin: 6500,
+								min_mireds: 153,
+								max_mireds: 370,
+								supported_color_modes: ['color_temp', 'rgb'],
+							},
+							device_class: null,
+							original_device_class: null,
+							original_icon: null,
+						},
+						{
+							area_id: null,
+							categories: {},
+							config_entry_id: 'b2a208c58f6ed7b83b83e0ced9392303',
+							config_subentry_id: null,
+							created_at: 0,
+							device_id: '65471c4bd1b66fe48a51df2c29e3cc36',
+							disabled_by: null,
+							entity_category: null,
+							entity_id: 'light.ceiling_bulb_2',
+							has_entity_name: true,
+							hidden_by: 'integration',
+							icon: 'mdi:lightbulb',
+							id: '0601c97c3308c3a719954215c0a487f0',
+							labels: [],
+							modified_at: 0,
+							name: 'Ceiling Light 2',
+							options: {
+								conversation: {
+									should_expose: false,
+								},
+							},
+							original_name: null,
+							platform: 'meross_lan',
+							translation_key: null,
+							unique_id: '2010237843735090831848e1e9378766_0',
+							aliases: [],
+							capabilities: {
+								min_color_temp_kelvin: 2700,
+								max_color_temp_kelvin: 6500,
+								min_mireds: 153,
+								max_mireds: 370,
+								supported_color_modes: ['color_temp', 'rgb'],
+							},
+							device_class: null,
+							original_device_class: null,
+							original_icon: null,
+						},
+						{
+							config_entry_id: '4f5b4f0bd3e1a5f6e1c1d3c2b8a9e7d6',
+							device_id: '1c81fa4a8d5d3bbc8a9fcf3b9b88b178',
+							entity_id: 'sensor.driveway_light_1_energy',
+							platform: 'integration',
+						},
+					];
 				case 'config/label_registry/list':
 					return [
 						{
@@ -613,29 +627,17 @@ export const hass: HomeAssistant = {
 							},
 							type: null,
 						},
-						{
-							entry: {
-								entry_id: 'c5a3b39c6c3a4b8e9f0d1e2f3a4b5c6d',
-								domain: 'meross_lan',
-								title: 'Ceiling Light 2',
-								state: 'loaded',
-							},
-							type: null,
-						},
 					] as Result;
 				default:
 					break;
 			}
 			callback(updates as Result);
 		},
-		subscribeEvents: (
-			callback: (event: unknown) => void,
-			eventType: string,
-		) => {
-			eventCallbacks[eventType] = callback;
+		subscribeEvents: (callback: () => void, eventType: string) => {
+			(eventCallbacks[eventType] ??= []).push(callback);
 		},
 		addEventListener: (eventType: string, callback: () => void) => {
-			eventCallbacks[eventType] = callback;
+			(eventCallbacks[eventType] ??= []).push(callback);
 		},
 	},
 	config: {
