@@ -2,7 +2,6 @@ import { HomeAssistant } from '../models/interfaces/hass';
 import { EntityRegistryEntry } from '../models/interfaces/registries';
 
 export async function fetchEntityRegistry(hass: HomeAssistant) {
-	// TODO: fetch only the entities of the config entry once config/entity_registry/list can filter by config entry.
 	const entities: EntityRegistryEntry[] =
 		await hass.connection.sendMessagePromise({
 			type: 'config/entity_registry/list',

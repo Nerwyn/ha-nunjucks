@@ -4,7 +4,7 @@ import { HassElement, HomeAssistant } from './models/interfaces/hass';
 
 import { addFilters } from './filters';
 import { addGlobals } from './globals';
-import { handleWhenReady, initRegistry } from './helpers';
+import { handleWhenReady } from './helpers';
 import { IHaNunjucks } from './models/types';
 import { addTests } from './tests';
 import { subscribeConfigEntries } from './utils/config_entry';
@@ -80,9 +80,7 @@ if (
 						if (window.haNunjucks[registry].initialized) {
 							clearTimeout(window.haNunjucks[registry].timeout);
 							window.haNunjucks[registry].timeout = setTimeout(() => {
-								// If this fails, the next function that needs the registry fetches it again
-								window.haNunjucks[registry].initialized = false;
-								initRegistry(registry);
+								window.haNunjucks[registry].fetchRegistry(hass);
 							}, delay);
 						}
 					};

@@ -1,5 +1,4 @@
 export async function fetchEntityRegistry(hass) {
-    // TODO: fetch only the entities of the config entry once config/entity_registry/list can filter by config entry.
     const entities = await hass.connection.sendMessagePromise({
         type: 'config/entity_registry/list',
     });

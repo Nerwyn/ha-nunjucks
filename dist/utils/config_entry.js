@@ -45,7 +45,7 @@ function getDeviceConfigEntryId(entity_id) {
     if (!device) {
         return undefined;
     }
-    // Devices have a single config_entry_id, config_entries is deprecated and goes away in Home Assistant 2027.8
+    // Older Home Assistant has no config_entry_id on devices, and config_entries goes away in 2027.8
     const entryIds = (device.config_entry_id ? [device.config_entry_id] : device.config_entries).filter(
     // The entity can be on a device of another integration, like a helper
     (entryId) => configEntries.entryId[entryId]?.domain == entity.platform);
@@ -60,7 +60,6 @@ export function config_entry_id(entity_id) {
     if (!hass.entities || !hass.devices || isEmpty(configEntries.entryId)) {
         return undefined;
     }
-    // Only fetch the entity registry if the device can't tell
     const entryId = getDeviceConfigEntryId(entity_id);
     if (!entryId) {
         initRegistry('entityRegistry');
