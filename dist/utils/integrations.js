@@ -1,3 +1,4 @@
+import { initRegistry } from '../helpers';
 export function integration_entities(hass, integration) {
     try {
         if (!integration) {
@@ -16,6 +17,10 @@ export function integration_entities(hass, integration) {
         }
         // Config entry title
         const configEntryIds = window.haNunjucks.configEntries.title2EntryId[integration];
+        if (!configEntryIds) {
+            return [];
+        }
+        initRegistry('entityRegistry');
         for (const entryId of configEntryIds) {
             entityIds.push(...window.haNunjucks.entityRegistry.configEntryId2EntityIds[entryId]);
         }

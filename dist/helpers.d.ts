@@ -9,3 +9,14 @@
  * @param {number} delay The initial delay in milliseconds, defaults to 10
  */
 export declare function handleWhenReady(handler: () => void | Promise<void>, handleReady: () => boolean | Promise<boolean>, timeout?: number, delay?: number, errorMessage?: string): Promise<void>;
+/**
+ * Fetch an async registry the first time a function needs it.
+ * If the fetch fails it is attempted again the next time the registry is needed.
+ * @param {'labelRegistry' | 'entityRegistry' | 'repairsIssues'} registry The registry to fetch
+ */
+export declare function initRegistry(registry: 'labelRegistry' | 'entityRegistry' | 'repairsIssues'): Promise<void>;
+/**
+ * Check if an object has no keys
+ * @param {object} [obj] The object to check
+ */
+export declare function isEmpty(obj?: object): boolean;

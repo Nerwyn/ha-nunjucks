@@ -1,6 +1,29 @@
 import { MessageBase } from 'home-assistant-js-websocket';
 import { HomeAssistant } from '../src/models/interfaces/hass';
 
+// Types of the messages sent with hass.connection.sendMessagePromise
+export const sentMessages: string[] = [];
+// The ones sent while ha-nunjucks initialized, before the tests
+export const initMessages: string[] = [];
+
+// Callbacks of the events hass.connection.subscribeEvents and hass.connection.addEventListener listen for
+export const eventCallbacks: Record<string, (() => void)[]> = {};
+
+const emptyRegistries = {
+	labelRegistry: { labelId: {}, name2LabelId: {} },
+	entityRegistry: { entityId2ConfigEntryId: {}, configEntryId2EntityIds: {} },
+	repairsIssues: { issues: {} },
+};
+
+// Forget a registry and its data, as if no function had needed it yet
+export function resetRegistry(registry: keyof typeof emptyRegistries) {
+	clearTimeout(window.haNunjucks[registry].timeout);
+	Object.assign(window.haNunjucks[registry], {
+		initialized: false,
+		...emptyRegistries[registry],
+	});
+}
+
 export const hass: HomeAssistant = {
 	states: {
 		'light.lounge': {
@@ -368,6 +391,7 @@ export const hass: HomeAssistant = {
 	connection: {
 		connected: true,
 		sendMessagePromise: (message: MessageBase) => {
+			sentMessages.push(message.type);
 			switch (message.type) {
 				case 'repairs/list_issues':
 					return {
@@ -488,6 +512,12 @@ export const hass: HomeAssistant = {
 							original_device_class: null,
 							original_icon: null,
 						},
+						{
+							config_entry_id: '4f5b4f0bd3e1a5f6e1c1d3c2b8a9e7d6',
+							device_id: '1c81fa4a8d5d3bbc8a9fcf3b9b88b178',
+							entity_id: 'sensor.driveway_light_1_energy',
+							platform: 'integration',
+						},
 					];
 				case 'config/label_registry/list':
 					return [
@@ -588,13 +618,27 @@ export const hass: HomeAssistant = {
 							},
 							type: null,
 						},
+						{
+							entry: {
+								entry_id: '93277d23619a17d4e4e55ca7a7e3190f',
+								domain: 'meross_lan',
+								title: 'Driveway Light 1',
+								state: 'loaded',
+							},
+							type: null,
+						},
 					] as Result;
 				default:
 					break;
 			}
 			callback(updates as Result);
 		},
-		subscribeEvents: () => {},
+		subscribeEvents: (callback: () => void, eventType: string) => {
+			(eventCallbacks[eventType] ??= []).push(callback);
+		},
+		addEventListener: (eventType: string, callback: () => void) => {
+			(eventCallbacks[eventType] ??= []).push(callback);
+		},
 	},
 	config: {
 		unit_system: {

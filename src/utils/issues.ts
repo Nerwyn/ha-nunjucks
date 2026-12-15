@@ -1,3 +1,4 @@
+import { initRegistry } from '../helpers';
 import { HomeAssistant } from '../models/interfaces/hass';
 import { RepairsIssue } from '../models/interfaces/registries';
 
@@ -17,9 +18,11 @@ export async function fetchRepairsIssues(hass: HomeAssistant) {
 }
 
 export function issues() {
+	initRegistry('repairsIssues');
 	return window.haNunjucks.repairsIssues.issues;
 }
 
 export function issue(domain: string, issue_id: string) {
+	initRegistry('repairsIssues');
 	return window.haNunjucks.repairsIssues.issues[`${domain},${issue_id}`];
 }

@@ -1,6 +1,11 @@
 import assert from 'assert';
 import { renderTemplate } from '../../src';
-import { hass } from '../hass';
+import { initRegistry } from '../../src/helpers';
+import { hass, resetRegistry, sentMessages } from '../hass';
+
+const wait = () => new Promise((resolve) => setTimeout(resolve));
+const lists = () =>
+	sentMessages.filter((type) => type == 'config/entity_registry/list').length;
 
 describe('integration_entities', () => {
 	it('should return a stringified array of entity IDs given an integration', () => {
@@ -15,5 +20,20 @@ describe('integration_entities', () => {
 			renderTemplate(hass, '{{ integration_entities("Ceiling Light 1") }}'),
 			'light.ceiling_bulb_1',
 		);
+	});
+
+	describe('before the entity registry is fetched', () => {
+		beforeEach(() => resetRegistry('entityRegistry'));
+		afterEach(() => initRegistry('entityRegistry'));
+
+		it('should return an empty array for an unknown integration or title without fetching it', async () => {
+			const count = lists();
+			assert.equal(
+				renderTemplate(hass, '{{ integration_entities("unknown") | length }}'),
+				'0',
+			);
+			await wait();
+			assert.equal(lists(), count);
+		});
 	});
 });
