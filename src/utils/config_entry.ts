@@ -68,32 +68,35 @@ function getDeviceConfigEntryId(entity_id: string) {
 		return undefined;
 	}
 
-	// Older Home Assistant has no config_entry_id on devices, and config_entries goes away in 2027.8
-	const entryIds = (
-		device.config_entry_id ? [device.config_entry_id] : device.config_entries
-	).filter(
-		// The entity can be on a device of another integration, like a helper
-		(entryId) => configEntries.entryId[entryId]?.domain == entity.platform,
-	);
-	return entryIds.length == 1 ? entryIds[0] : undefined;
+	// The entity can be on a device of another integration, like a helper
+	const isEntityIntegration = (entryId: string) =>
+		configEntries.entryId[entryId]?.domain == entity.platform;
+
+	if (device.config_entry_id && isEntityIntegration(device.config_entry_id)) {
+		return device.config_entry_id;
+	}
+
+	// For older Home Assistant, config_entries goes away in 2027.8
+	const entryIds = device.config_entries?.filter(isEntityIntegration);
+	if (entryIds?.length == 1) {
+		return entryIds[0];
+	}
 }
 
 export function config_entry_id(entity_id: string) {
 	const { hass, configEntries, entityRegistry } = window.haNunjucks;
-	if (entityRegistry.entityId2ConfigEntryId[entity_id]) {
-		return entityRegistry.entityId2ConfigEntryId[entity_id];
-	}
-
 	// These arrive after the page loads, and until then the device can't tell
 	if (!hass.entities || !hass.devices || isEmpty(configEntries.entryId)) {
 		return undefined;
 	}
 
 	const entryId = getDeviceConfigEntryId(entity_id);
-	if (!entryId) {
-		initRegistry('entityRegistry');
+	if (entryId) {
+		return entryId;
 	}
-	return entryId;
+
+	initRegistry('entityRegistry');
+	return entityRegistry.entityId2ConfigEntryId[entity_id];
 }
 
 const ConfigEntryAttributes = [

@@ -13,7 +13,6 @@ interface RegistryConfig {
 	updateEvent: string;
 	fetchRegistry: CallableFunction;
 	timeout?: NodeJS.Timeout;
-	/** Set when a function first needs the registry, and reset if fetching it fails */
 	initialized?: boolean;
 }
 

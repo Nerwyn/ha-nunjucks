@@ -64,8 +64,17 @@ describe('config_entry_id', () => {
 		});
 
 		it('should fetch it for an entity on a device of another integration', async () => {
+			const device = hass.devices['1c81fa4a8d5d3bbc8a9fcf3b9b88b178'];
 			const helperHass = {
 				...hass,
+				devices: {
+					...hass.devices,
+					[device.id]: {
+						...device,
+						config_entries: undefined!,
+						config_entry_id: '93277d23619a17d4e4e55ca7a7e3190f',
+					},
+				},
 				entities: {
 					...hass.entities,
 					'sensor.driveway_light_1_energy': {
@@ -79,6 +88,11 @@ describe('config_entry_id', () => {
 			const template =
 				'{{ config_entry_id("sensor.driveway_light_1_energy") }}';
 			assert.equal(renderTemplate(helperHass, template), '');
+			// Older Home Assistant, where the device only has config_entries
+			assert.equal(
+				renderTemplate({ ...helperHass, devices: hass.devices }, template),
+				'',
+			);
 			await wait();
 			assert.equal(
 				renderTemplate(helperHass, template),
