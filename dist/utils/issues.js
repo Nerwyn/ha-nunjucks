@@ -1,3 +1,4 @@
+import { initRegistry } from '../helpers';
 export async function fetchRepairsIssues(hass) {
     const repairsIssues = (await hass.connection.sendMessagePromise({
         type: 'repairs/list_issues',
@@ -11,8 +12,10 @@ export async function fetchRepairsIssues(hass) {
     window.haNunjucks.repairsIssues.issues = issues;
 }
 export function issues() {
+    initRegistry('repairsIssues');
     return window.haNunjucks.repairsIssues.issues;
 }
 export function issue(domain, issue_id) {
+    initRegistry('repairsIssues');
     return window.haNunjucks.repairsIssues.issues[`${domain},${issue_id}`];
 }

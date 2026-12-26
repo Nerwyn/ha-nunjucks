@@ -182,7 +182,7 @@ Functions used to determine an entity's state or an attribute.
 
 ### Config Entries
 
-**NOTE**: Relies on async request on initial page load. May return nothing on first render.
+**NOTE**: Relies on async requests. May return nothing on first render.
 
 | Name                                                                                     | Type             | Arguments             | Description                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------- | ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,7 +211,7 @@ Functions used to determine an entity's state or an attribute.
 
 ### Entities For An Integration
 
-**NOTE**: Relies on async request on initial page load. May return nothing on first render.
+**NOTE**: Relies on async requests. May return nothing on first render.
 
 | Name                                                                                           | Type     | Arguments                         | Description                                                                                    |
 | ---------------------------------------------------------------------------------------------- | -------- | --------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -219,7 +219,7 @@ Functions used to determine an entity's state or an attribute.
 
 ### Labels
 
-**NOTE**: Relies on async request on initial page load. May return nothing on first render.
+**NOTE**: Relies on async requests. May return nothing on first render.
 
 | Name                                                                                     | Type             | Arguments               | Description                                                                                |
 | ---------------------------------------------------------------------------------------- | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -233,7 +233,7 @@ Functions used to determine an entity's state or an attribute.
 
 ### Issues
 
-**NOTE**: Relies on async request on initial page load. May return nothing on first render.
+**NOTE**: Relies on async requests. May return nothing on first render.
 
 | Name                                                               | Type     | Arguments        | Description                                                                            |
 | ------------------------------------------------------------------ | -------- | ---------------- | -------------------------------------------------------------------------------------- |

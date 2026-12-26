@@ -62,13 +62,18 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                 'repairsIssues',
             ];
             for (const registry of registries) {
-                window.haNunjucks[registry].fetchRegistry(hass);
-                hass.connection.subscribeEvents(() => {
-                    clearTimeout(window.haNunjucks[registry].timeout);
-                    window.haNunjucks[registry].timeout = setTimeout(() => {
-                        window.haNunjucks[registry].fetchRegistry(hass);
-                    }, 500);
-                }, window.haNunjucks[registry].updateEvent);
+                // Registries are fetched when a function first needs them
+                const refetchRegistry = (delay) => {
+                    if (window.haNunjucks[registry].initialized) {
+                        clearTimeout(window.haNunjucks[registry].timeout);
+                        window.haNunjucks[registry].timeout = setTimeout(() => {
+                            window.haNunjucks[registry].fetchRegistry(hass);
+                        }, delay);
+                    }
+                };
+                hass.connection.subscribeEvents(() => refetchRegistry(500), window.haNunjucks[registry].updateEvent);
+                // Changes made while disconnected, such as during a restart, send no events
+                hass.connection.addEventListener('ready', () => refetchRegistry(0));
             }
             subscribeConfigEntries(hass);
             // Number and datetime translators

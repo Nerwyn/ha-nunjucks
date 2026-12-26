@@ -15,6 +15,7 @@ export interface AreaRegistryEntry extends RegistryEntry {
 
 export interface DeviceRegistryEntry extends RegistryEntry {
 	id: string;
+	config_entry_id?: string;
 	config_entries: string[];
 	connections: Array<[string, string]>;
 	identifiers: Array<[string, string]>;

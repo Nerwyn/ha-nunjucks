@@ -19,3 +19,28 @@ export async function handleWhenReady(handler, handleReady, timeout = 20000, del
     }
     await handler();
 }
+/**
+ * Fetch an async registry the first time a function needs it.
+ * If the fetch fails it is attempted again the next time the registry is needed.
+ * @param {'labelRegistry' | 'entityRegistry' | 'repairsIssues'} registry The registry to fetch
+ */
+export async function initRegistry(registry) {
+    const config = window.haNunjucks[registry];
+    if (config.initialized) {
+        return;
+    }
+    config.initialized = true;
+    try {
+        await config.fetchRegistry(window.haNunjucks.hass);
+    }
+    catch {
+        config.initialized = false;
+    }
+}
+/**
+ * Check if an object has no keys
+ * @param {object} [obj] The object to check
+ */
+export function isEmpty(obj) {
+    return !obj || !Object.keys(obj).length;
+}

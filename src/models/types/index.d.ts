@@ -13,6 +13,7 @@ interface RegistryConfig {
 	updateEvent: string;
 	fetchRegistry: CallableFunction;
 	timeout?: NodeJS.Timeout;
+	initialized?: boolean;
 }
 
 export interface IHaNunjucks {
