@@ -28,15 +28,10 @@ export function addFilters(env) {
             return FILTERS[func](...args);
         });
     }
-    for (const func in HASS_FILTERS) {
-        env.addFilter(func, function (...args) {
-            return HASS_FILTERS[func](window.haNunjucks.hass, ...args);
-        });
-    }
     env.addFilter('typeof', pytypeof);
     return env;
 }
-const HASS_FILTERS = {
+const FILTERS = {
     // States
     states,
     state_attr,
@@ -67,6 +62,9 @@ const HASS_FILTERS = {
     area_devices,
     // Labels
     labels,
+    label_id,
+    label_name,
+    label_description,
     label_areas,
     label_devices,
     label_entities,
@@ -74,15 +72,9 @@ const HASS_FILTERS = {
     iif,
     // Distance
     closest,
-};
-const FILTERS = {
     // Config Entries
     config_entry_id,
     config_entry_attr,
-    // Labels
-    label_id,
-    label_name,
-    label_description,
     // Time
     today_at,
     as_timedelta,
@@ -103,8 +95,6 @@ const FILTERS = {
     is_defined,
     // Version
     version,
-    // Distance
-    closest,
     // Contains
     contains,
     // Numeric

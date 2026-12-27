@@ -1,5 +1,9 @@
-import { HassEntities, HassEntity } from 'home-assistant-js-websocket';
-import { HomeAssistant } from '../models/interfaces/hass';
+import {
+	HassEntities,
+	HassEntity,
+	HassEntityState,
+	HassEntityStates,
+} from 'home-assistant-js-websocket';
 
 // Author: https://github.com/maurycyp
 // Source: https://github.com/maurycyp/vincenty
@@ -60,9 +64,7 @@ function vincenty(
 			cos2SigmaM = 0;
 		}
 		const C =
-			(FLATTENING / 16) *
-			cosSqAlpha *
-			(4 + FLATTENING * (4 - 3 * cosSqAlpha));
+			(FLATTENING / 16) * cosSqAlpha * (4 + FLATTENING * (4 - 3 * cosSqAlpha));
 		const LambdaPrev = Lambda;
 		Lambda =
 			L +
@@ -72,8 +74,7 @@ function vincenty(
 				(sigma +
 					C *
 						sinSigma *
-						(cos2SigmaM +
-							C * cosSigma * (-1 + 2 * cos2SigmaM ** 2)));
+						(cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM ** 2)));
 		if (Math.abs(Lambda - LambdaPrev) < CONVERGENCE_THRESHOLD) {
 			break; // successful convergence
 		}
@@ -83,8 +84,7 @@ function vincenty(
 	}
 
 	const uSq = (cosSqAlpha * (AXIS_A ** 2 - AXIS_B ** 2)) / AXIS_B ** 2;
-	const A =
-		1 + (uSq / 16384) * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
+	const A = 1 + (uSq / 16384) * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
 	const B = (uSq / 1024) * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
 	const deltaSigma =
 		B *
@@ -105,10 +105,8 @@ function vincenty(
 	return s;
 }
 
-export function distance(
-	hass: HomeAssistant,
-	...args: (string | HassEntity | number)[]
-) {
+export function distance(...args: (string | HassEntityState | number)[]) {
+	const hass = window.haNunjucks.hass;
 	try {
 		let lat1, lat2, lon1, lon2: number;
 		let i: number = 0;
@@ -158,9 +156,9 @@ export function distance(
 }
 
 export function closest(
-	hass: HomeAssistant,
-	...args: (string | string[] | HassEntity | HassEntities)[]
+	...args: (string | string[] | HassEntityState | HassEntityStates)[]
 ) {
+	const hass = window.haNunjucks.hass;
 	function getEntityIdsByString(value: string) {
 		if (value.startsWith('zone.')) {
 			// Return all persons in a zone
@@ -225,9 +223,7 @@ export function closest(
 				entityIds0 = args[i] as string[];
 			} else if ((args[i] as HassEntity).entity_id) {
 				if ((args[i] as HassEntity).entity_id.split('.')[0] == 'zone') {
-					entityIds.push(
-						...(args[i] as HassEntity).attributes.persons,
-					);
+					entityIds.push(...(args[i] as HassEntity).attributes.persons);
 				} else {
 					entityIds.push(args[i] as string);
 				}
@@ -241,15 +237,11 @@ export function closest(
 					for (const domain of entities) {
 						entityIds0.push(
 							...Object.keys(
-								(args[i] as HassEntities)[
-									domain
-								] as unknown as HassEntities,
+								(args[i] as HassEntities)[domain] as unknown as HassEntities,
 							).map(
 								(key) =>
 									(
-										(args[i] as HassEntities)[
-											domain
-										] as unknown as HassEntities
+										(args[i] as HassEntities)[domain] as unknown as HassEntities
 									)[key].entity_id,
 							),
 						);

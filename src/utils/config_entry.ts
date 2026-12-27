@@ -3,13 +3,13 @@ import {
 	initRegistry,
 	isEmpty,
 } from '../helpers';
-import { HomeAssistant } from '../models/interfaces/hass';
 import {
 	ConfigEntry,
 	ConfigEntryUpdate,
 } from '../models/interfaces/registries';
 
-export async function subscribeConfigEntries(hass: HomeAssistant) {
+export async function subscribeConfigEntries() {
+	const hass = window.haNunjucks.hass;
 	await hass.connection.subscribeMessage(
 		(updates: ConfigEntryUpdate[]) => {
 			const entryId: Record<string, ConfigEntry> =

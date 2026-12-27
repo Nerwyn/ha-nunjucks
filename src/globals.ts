@@ -121,12 +121,6 @@ export function addGlobals(env: Environment) {
 		});
 	}
 
-	for (const func in HASS_GLOBALS) {
-		env.addGlobal(func, function (...args: string[]) {
-			return HASS_GLOBALS[func](window.haNunjucks.hass, ...args);
-		});
-	}
-
 	for (const c in CONST_GLOBALS) {
 		env.addGlobal(c, CONST_GLOBALS[c]);
 	}
@@ -142,7 +136,7 @@ export function addGlobals(env: Environment) {
 	return env;
 }
 
-const HASS_GLOBALS: Record<string, CallableFunction> = {
+const GLOBALS: Record<string, CallableFunction> = {
 	// States
 	states,
 	is_state,
@@ -190,6 +184,9 @@ const HASS_GLOBALS: Record<string, CallableFunction> = {
 
 	// Labels
 	labels,
+	label_id,
+	label_name,
+	label_description,
 	label_areas,
 	label_devices,
 	label_entities,
@@ -200,17 +197,10 @@ const HASS_GLOBALS: Record<string, CallableFunction> = {
 	// Distance
 	distance,
 	closest,
-};
 
-const GLOBALS: Record<string, CallableFunction> = {
 	// Config Entries
 	config_entry_id,
 	config_entry_attr,
-
-	// Labels
-	label_id,
-	label_name,
-	label_description,
 
 	// Issues
 	issues,
@@ -233,7 +223,7 @@ const GLOBALS: Record<string, CallableFunction> = {
 	// Version
 	version,
 
-	// Numeric,
+	// Numeric
 	float,
 	is_number,
 	int,

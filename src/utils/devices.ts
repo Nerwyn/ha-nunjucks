@@ -1,8 +1,8 @@
-import { HomeAssistant } from '../models/interfaces/hass';
 import { DeviceRegistryEntry } from '../models/interfaces/registries';
 import { state_attr } from './states';
 
-export function device_entities(hass: HomeAssistant, device_id: string) {
+export function device_entities(device_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		const res: string[] = [];
 		if (device_id) {
@@ -19,14 +19,14 @@ export function device_entities(hass: HomeAssistant, device_id: string) {
 }
 
 export function device_attr(
-	hass: HomeAssistant,
 	device_or_entity_id: string,
 	attr_name: keyof DeviceRegistryEntry,
 ) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return (
 			hass.devices[device_or_entity_id]?.[attr_name] ??
-			state_attr(hass, device_or_entity_id, attr_name)
+			state_attr(device_or_entity_id, attr_name)
 		);
 	} catch {
 		return undefined;
@@ -34,16 +34,14 @@ export function device_attr(
 }
 
 export function is_device_attr(
-	hass: HomeAssistant,
 	device_or_entity_id: string,
 	attr_name: keyof DeviceRegistryEntry,
 	attr_value: string,
 ) {
+	const hass = window.haNunjucks.hass;
 	try {
 		if (attr_value != undefined) {
-			return (
-				device_attr(hass, device_or_entity_id, attr_name) == attr_value
-			);
+			return device_attr(device_or_entity_id, attr_name) == attr_value;
 		}
 		return false;
 	} catch {
@@ -51,7 +49,8 @@ export function is_device_attr(
 	}
 }
 
-export function device_id(hass: HomeAssistant, entity_id: string) {
+export function device_id(entity_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		if (entity_id) {
 			if (hass.entities[entity_id]) {
@@ -60,10 +59,7 @@ export function device_id(hass: HomeAssistant, entity_id: string) {
 
 			for (const deviceId in hass.devices) {
 				const device = hass.devices[deviceId];
-				if (
-					device.name == entity_id ||
-					device.name_by_user == entity_id
-				) {
+				if (device.name == entity_id || device.name_by_user == entity_id) {
 					return deviceId;
 				}
 			}
@@ -74,7 +70,8 @@ export function device_id(hass: HomeAssistant, entity_id: string) {
 	}
 }
 
-export function device_name(hass: HomeAssistant, lookup_value: string) {
+export function device_name(lookup_value: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		if (hass.entities[lookup_value]) {
 			lookup_value = hass.entities[lookup_value].device_id as string;

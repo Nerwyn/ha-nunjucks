@@ -1,5 +1,6 @@
 import { dispatchRegistryUpdatedEvent, initRegistry, isEmpty, } from '../helpers';
-export async function subscribeConfigEntries(hass) {
+export async function subscribeConfigEntries() {
+    const hass = window.haNunjucks.hass;
     await hass.connection.subscribeMessage((updates) => {
         const entryId = window.haNunjucks.configEntries.entryId || {};
         const title2EntryId = window.haNunjucks.configEntries.title2EntryId || {};

@@ -6,7 +6,8 @@ export function buildStatesObject() {
             window.haNunjucks.hass.states[entityId];
     }
 }
-export function states(hass, entity_id, rounded, with_unit) {
+export function states(entity_id, rounded, with_unit) {
+    const hass = window.haNunjucks.hass;
     if (typeof rounded == 'object' && !Array.isArray(rounded)) {
         with_unit = rounded.with_unit ?? with_unit;
         rounded = rounded.rounded ?? undefined;
@@ -30,9 +31,10 @@ export function states(hass, entity_id, rounded, with_unit) {
         return undefined;
     }
 }
-export function is_state(hass, entity_id, value) {
+export function is_state(entity_id, value) {
+    const hass = window.haNunjucks.hass;
     try {
-        const state = states(hass, entity_id);
+        const state = states(entity_id);
         if (Array.isArray(value)) {
             return value.includes(state);
         }
@@ -42,7 +44,8 @@ export function is_state(hass, entity_id, value) {
         return false;
     }
 }
-export function state_attr(hass, entity_id, attribute) {
+export function state_attr(entity_id, attribute) {
+    const hass = window.haNunjucks.hass;
     try {
         return hass.states[entity_id].attributes[attribute];
     }
@@ -50,17 +53,19 @@ export function state_attr(hass, entity_id, attribute) {
         return undefined;
     }
 }
-export function is_state_attr(hass, entity_id, attribute, value) {
+export function is_state_attr(entity_id, attribute, value) {
+    const hass = window.haNunjucks.hass;
     try {
-        return state_attr(hass, entity_id, attribute) == value;
+        return state_attr(entity_id, attribute) == value;
     }
     catch {
         return false;
     }
 }
-export function has_value(hass, entity_id) {
+export function has_value(entity_id) {
+    const hass = window.haNunjucks.hass;
     try {
-        const state = states(hass, entity_id);
+        const state = states(entity_id);
         if ([false, 0, -0, ''].includes(state)) {
             return true;
         }

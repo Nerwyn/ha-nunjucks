@@ -1,2 +1,1 @@
-import { HomeAssistant } from '../models/interfaces/hass';
-export declare function integration_entities(hass: HomeAssistant, integration: string): string[];
+export declare function integration_entities(integration: string): string[];

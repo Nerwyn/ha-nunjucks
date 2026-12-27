@@ -1,14 +1,12 @@
-import { HomeAssistant } from '../models/interfaces/hass';
-
 import { renderTemplate } from '..';
 
 export function iif(
-	hass: HomeAssistant,
 	condition: string,
 	if_true?: string | Record<string, string>,
 	if_false?: string,
 	if_none?: string,
 ) {
+	const hass = window.haNunjucks.hass;
 	if (typeof if_true == 'object' && !Array.isArray(if_true)) {
 		if_none = if_true.if_none ?? if_none;
 		if_false = if_true.if_false ?? if_false;

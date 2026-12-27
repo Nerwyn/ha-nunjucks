@@ -1,5 +1,6 @@
 import { initRegistry } from '../helpers';
-export async function fetchLabelRegistry(hass) {
+export async function fetchLabelRegistry() {
+    const hass = window.haNunjucks.hass;
     const labels = await hass.connection.sendMessagePromise({
         type: 'config/label_registry/list',
     });
@@ -16,7 +17,8 @@ export async function fetchLabelRegistry(hass) {
         name2LabelId,
     };
 }
-export function labels(hass, lookup_value) {
+export function labels(lookup_value) {
+    const hass = window.haNunjucks.hass;
     try {
         if (!lookup_value) {
             initRegistry('labelRegistry');
@@ -43,7 +45,8 @@ export function label_description(lookup_value) {
     initRegistry('labelRegistry');
     return window.haNunjucks.labelRegistry.labelId[lookup_value]?.description;
 }
-export function label_areas(hass, label_name_or_id) {
+export function label_areas(label_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const areaIds = [];
         let labelId = undefined;
@@ -70,7 +73,8 @@ export function label_areas(hass, label_name_or_id) {
         return [];
     }
 }
-export function label_devices(hass, label_name_or_id) {
+export function label_devices(label_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const deviceIds = [];
         if (label_name_or_id) {
@@ -97,7 +101,8 @@ export function label_devices(hass, label_name_or_id) {
         return [];
     }
 }
-export function label_entities(hass, label_name_or_id) {
+export function label_entities(label_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const entityIds = [];
         if (label_name_or_id) {

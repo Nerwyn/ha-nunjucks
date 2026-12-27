@@ -1,4 +1,5 @@
-export function areas(hass) {
+export function areas() {
+    const hass = window.haNunjucks.hass;
     try {
         return Object.keys(hass.areas);
     }
@@ -6,15 +7,15 @@ export function areas(hass) {
         return [];
     }
 }
-export function area_id(hass, lookup_value) {
+export function area_id(lookup_value) {
+    const hass = window.haNunjucks.hass;
     try {
         if (lookup_value) {
             if (hass.entities[lookup_value]) {
                 if (hass.entities[lookup_value].area_id) {
                     return hass.entities[lookup_value].area_id;
                 }
-                lookup_value =
-                    hass.entities[lookup_value].device_id ?? lookup_value;
+                lookup_value = hass.entities[lookup_value].device_id ?? lookup_value;
             }
             if (hass.devices[lookup_value]) {
                 return hass.devices[lookup_value].area_id;
@@ -32,14 +33,14 @@ export function area_id(hass, lookup_value) {
         return undefined;
     }
 }
-export function area_name(hass, lookup_value) {
+export function area_name(lookup_value) {
+    const hass = window.haNunjucks.hass;
     try {
         if (lookup_value) {
             let areaId = lookup_value;
             if (hass.entities[lookup_value]) {
                 areaId = hass.entities[lookup_value].area_id ?? areaId;
-                lookup_value =
-                    hass.entities[lookup_value].device_id ?? lookup_value;
+                lookup_value = hass.entities[lookup_value].device_id ?? lookup_value;
             }
             if (hass.devices[lookup_value]) {
                 areaId = hass.devices[lookup_value].area_id ?? areaId;
@@ -54,15 +55,16 @@ export function area_name(hass, lookup_value) {
         return undefined;
     }
 }
-export function area_entities(hass, area_name_or_id) {
+export function area_entities(area_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const entityIds = [];
         if (area_name_or_id) {
             let areaId = area_name_or_id;
             if (!hass.areas[area_name_or_id]) {
-                areaId = area_id(hass, area_name_or_id) ?? area_name_or_id;
+                areaId = area_id(area_name_or_id) ?? area_name_or_id;
             }
-            const deviceIds = area_devices(hass, area_name_or_id);
+            const deviceIds = area_devices(area_name_or_id);
             for (const entityId in hass.entities) {
                 if (deviceIds.includes(hass.entities[entityId].device_id) ||
                     hass.entities[entityId].area_id == areaId) {
@@ -77,7 +79,8 @@ export function area_entities(hass, area_name_or_id) {
         return [];
     }
 }
-export function area_devices(hass, area_name_or_id) {
+export function area_devices(area_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const deviceIds = [];
         if (area_name_or_id) {

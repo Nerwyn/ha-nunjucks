@@ -1,7 +1,7 @@
-import { HomeAssistant } from '../models/interfaces/hass';
 import { EntityRegistryEntry } from '../models/interfaces/registries';
 
-export async function fetchEntityRegistry(hass: HomeAssistant) {
+export async function fetchEntityRegistry() {
+	const hass = window.haNunjucks.hass;
 	const entities: EntityRegistryEntry[] =
 		await hass.connection.sendMessagePromise({
 			type: 'config/entity_registry/list',
@@ -24,7 +24,8 @@ export async function fetchEntityRegistry(hass: HomeAssistant) {
 	};
 }
 
-export function is_hidden_entity(hass: HomeAssistant, entity_id: string) {
+export function is_hidden_entity(entity_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return hass.entities[entity_id].hidden ?? false;
 	} catch {

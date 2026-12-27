@@ -1,5 +1,6 @@
 import { initRegistry } from '../helpers';
-export function integration_entities(hass, integration) {
+export function integration_entities(integration) {
+    const hass = window.haNunjucks.hass;
     try {
         if (!integration) {
             return [];

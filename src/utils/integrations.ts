@@ -1,7 +1,7 @@
 import { initRegistry } from '../helpers';
-import { HomeAssistant } from '../models/interfaces/hass';
 
-export function integration_entities(hass: HomeAssistant, integration: string) {
+export function integration_entities(integration: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		if (!integration) {
 			return [];
@@ -25,6 +25,7 @@ export function integration_entities(hass: HomeAssistant, integration: string) {
 		if (!configEntryIds) {
 			return [];
 		}
+
 		initRegistry('entityRegistry');
 		for (const entryId of configEntryIds) {
 			entityIds.push(

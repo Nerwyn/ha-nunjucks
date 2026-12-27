@@ -1,8 +1,8 @@
 import { initRegistry } from '../helpers';
-import { HomeAssistant } from '../models/interfaces/hass';
 import { RepairsIssue } from '../models/interfaces/registries';
 
-export async function fetchRepairsIssues(hass: HomeAssistant) {
+export async function fetchRepairsIssues() {
+	const hass = window.haNunjucks.hass;
 	const repairsIssues = (
 		await hass.connection.sendMessagePromise<Record<'issues', RepairsIssue[]>>({
 			type: 'repairs/list_issues',

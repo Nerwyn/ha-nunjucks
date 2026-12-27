@@ -1,8 +1,8 @@
 import { initRegistry } from '../helpers';
-import { HomeAssistant } from '../models/interfaces/hass';
 import { LabelRegistryEntry } from '../models/interfaces/registries';
 
-export async function fetchLabelRegistry(hass: HomeAssistant) {
+export async function fetchLabelRegistry() {
+	const hass = window.haNunjucks.hass;
 	const labels: LabelRegistryEntry[] = await hass.connection.sendMessagePromise(
 		{
 			type: 'config/label_registry/list',
@@ -24,7 +24,8 @@ export async function fetchLabelRegistry(hass: HomeAssistant) {
 	};
 }
 
-export function labels(hass: HomeAssistant, lookup_value?: string) {
+export function labels(lookup_value?: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		if (!lookup_value) {
 			initRegistry('labelRegistry');
@@ -56,7 +57,8 @@ export function label_description(lookup_value: string) {
 	return window.haNunjucks.labelRegistry.labelId[lookup_value]?.description;
 }
 
-export function label_areas(hass: HomeAssistant, label_name_or_id: string) {
+export function label_areas(label_name_or_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		const areaIds = [];
 		let labelId: string | undefined = undefined;
@@ -82,7 +84,8 @@ export function label_areas(hass: HomeAssistant, label_name_or_id: string) {
 	}
 }
 
-export function label_devices(hass: HomeAssistant, label_name_or_id: string) {
+export function label_devices(label_name_or_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		const deviceIds = [];
 		if (label_name_or_id) {
@@ -108,7 +111,8 @@ export function label_devices(hass: HomeAssistant, label_name_or_id: string) {
 	}
 }
 
-export function label_entities(hass: HomeAssistant, label_name_or_id: string) {
+export function label_entities(label_name_or_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		const entityIds = [];
 		if (label_name_or_id) {

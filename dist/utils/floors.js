@@ -1,14 +1,15 @@
-export function floors(hass) {
+export function floors() {
+    const hass = window.haNunjucks.hass;
     return Object.keys(hass.floors);
 }
-export function floor_id(hass, lookup_value) {
+export function floor_id(lookup_value) {
+    const hass = window.haNunjucks.hass;
     try {
         let areaId = lookup_value;
         // Entity ID
         if (hass.entities[lookup_value]) {
             areaId = hass.entities[lookup_value].area_id ?? areaId;
-            lookup_value =
-                hass.entities[lookup_value].device_id ?? lookup_value;
+            lookup_value = hass.entities[lookup_value].device_id ?? lookup_value;
         }
         if (lookup_value) {
             // Device ID
@@ -42,17 +43,19 @@ export function floor_id(hass, lookup_value) {
         return undefined;
     }
 }
-export function floor_name(hass, lookup_value) {
+export function floor_name(lookup_value) {
+    const hass = window.haNunjucks.hass;
     if (hass.floors[lookup_value]) {
         return hass.floors[lookup_value].name;
     }
-    const floorId = floor_id(hass, lookup_value);
+    const floorId = floor_id(lookup_value);
     if (floorId) {
         return hass.floors[floorId].name;
     }
     return undefined;
 }
-export function floor_areas(hass, floor_name_or_id) {
+export function floor_areas(floor_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const res = [];
         if (floor_name_or_id) {
@@ -84,10 +87,11 @@ export function floor_areas(hass, floor_name_or_id) {
         return [];
     }
 }
-export function floor_entities(hass, floor_name_or_id) {
+export function floor_entities(floor_name_or_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const res = new Set();
-        const areas = floor_areas(hass, floor_name_or_id);
+        const areas = floor_areas(floor_name_or_id);
         for (const entityId in hass.entities) {
             if (areas.includes(hass.entities[entityId].area_id)) {
                 res.add(entityId);

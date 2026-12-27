@@ -1,5 +1,3 @@
-import { HomeAssistant } from '../models/interfaces/hass';
-
 export function buildStatesObject() {
 	for (const entityId in window.haNunjucks.hass.states) {
 		const [domain, id] = entityId.split('.');
@@ -10,11 +8,11 @@ export function buildStatesObject() {
 }
 
 export function states(
-	hass: HomeAssistant,
 	entity_id: string,
 	rounded?: boolean | Record<string, boolean>,
 	with_unit?: boolean,
 ) {
+	const hass = window.haNunjucks.hass;
 	if (typeof rounded == 'object' && !Array.isArray(rounded)) {
 		with_unit = rounded.with_unit ?? with_unit;
 		rounded = rounded.rounded ?? undefined;
@@ -38,13 +36,10 @@ export function states(
 	}
 }
 
-export function is_state(
-	hass: HomeAssistant,
-	entity_id: string,
-	value: string | string[],
-) {
+export function is_state(entity_id: string, value: string | string[]) {
+	const hass = window.haNunjucks.hass;
 	try {
-		const state = states(hass, entity_id);
+		const state = states(entity_id);
 		if (Array.isArray(value)) {
 			return value.includes(state as string);
 		}
@@ -54,11 +49,8 @@ export function is_state(
 	}
 }
 
-export function state_attr(
-	hass: HomeAssistant,
-	entity_id: string,
-	attribute: string,
-) {
+export function state_attr(entity_id: string, attribute: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return hass.states[entity_id].attributes[attribute];
 	} catch {
@@ -67,21 +59,22 @@ export function state_attr(
 }
 
 export function is_state_attr(
-	hass: HomeAssistant,
 	entity_id: string,
 	attribute: string,
 	value: string,
 ) {
+	const hass = window.haNunjucks.hass;
 	try {
-		return state_attr(hass, entity_id, attribute) == value;
+		return state_attr(entity_id, attribute) == value;
 	} catch {
 		return false;
 	}
 }
 
-export function has_value(hass: HomeAssistant, entity_id: string) {
+export function has_value(entity_id: string) {
+	const hass = window.haNunjucks.hass;
 	try {
-		const state = states(hass, entity_id);
+		const state = states(entity_id);
 		if ([false, 0, -0, ''].includes(state as string)) {
 			return true;
 		} else {

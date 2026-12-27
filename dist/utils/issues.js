@@ -1,5 +1,6 @@
 import { initRegistry } from '../helpers';
-export async function fetchRepairsIssues(hass) {
+export async function fetchRepairsIssues() {
+    const hass = window.haNunjucks.hass;
     const repairsIssues = (await hass.connection.sendMessagePromise({
         type: 'repairs/list_issues',
     })).issues;

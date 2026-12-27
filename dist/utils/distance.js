@@ -43,9 +43,7 @@ function vincenty(point1, point2, miles = false) {
         else {
             cos2SigmaM = 0;
         }
-        const C = (FLATTENING / 16) *
-            cosSqAlpha *
-            (4 + FLATTENING * (4 - 3 * cosSqAlpha));
+        const C = (FLATTENING / 16) * cosSqAlpha * (4 + FLATTENING * (4 - 3 * cosSqAlpha));
         const LambdaPrev = Lambda;
         Lambda =
             L +
@@ -55,8 +53,7 @@ function vincenty(point1, point2, miles = false) {
                     (sigma +
                         C *
                             sinSigma *
-                            (cos2SigmaM +
-                                C * cosSigma * (-1 + 2 * cos2SigmaM ** 2)));
+                            (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM ** 2)));
         if (Math.abs(Lambda - LambdaPrev) < CONVERGENCE_THRESHOLD) {
             break; // successful convergence
         }
@@ -82,7 +79,8 @@ function vincenty(point1, point2, miles = false) {
     }
     return s;
 }
-export function distance(hass, ...args) {
+export function distance(...args) {
+    const hass = window.haNunjucks.hass;
     try {
         let lat1, lat2, lon1, lon2;
         let i = 0;
@@ -132,7 +130,8 @@ export function distance(hass, ...args) {
         return null;
     }
 }
-export function closest(hass, ...args) {
+export function closest(...args) {
+    const hass = window.haNunjucks.hass;
     function getEntityIdsByString(value) {
         if (value.startsWith('zone.')) {
             // Return all persons in a zone

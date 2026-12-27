@@ -1,5 +1,6 @@
 import { DateFormat, NumberFormat, TimeFormat, TimeZone, } from '../models/interfaces/hass';
-export function state_translated(hass, entity_id, state) {
+export function state_translated(entity_id, state) {
+    const hass = window.haNunjucks.hass;
     try {
         return hass.formatEntityState(hass.states[entity_id], state);
     }
@@ -7,7 +8,8 @@ export function state_translated(hass, entity_id, state) {
         return state ?? hass.states[entity_id]?.state ?? undefined;
     }
 }
-export function attr_name_translated(hass, entity_id, attr_name) {
+export function attr_name_translated(entity_id, attr_name) {
+    const hass = window.haNunjucks.hass;
     try {
         return hass.formatEntityAttributeName(hass.states[entity_id], attr_name);
     }
@@ -15,7 +17,8 @@ export function attr_name_translated(hass, entity_id, attr_name) {
         return (attr_name ?? hass.states[entity_id]?.attributes?.[attr_name] ?? undefined);
     }
 }
-export function attr_value_translated(hass, entity_id, attr_name, attr_value) {
+export function attr_value_translated(entity_id, attr_name, attr_value) {
+    const hass = window.haNunjucks.hass;
     try {
         return hass.formatEntityAttributeValue(hass.states[entity_id], attr_name, attr_value);
     }
@@ -23,8 +26,9 @@ export function attr_value_translated(hass, entity_id, attr_name, attr_value) {
         return (attr_value ?? hass.states[entity_id]?.attributes?.[attr_name] ?? undefined);
     }
 }
-export function getNumberFormatter(hass) {
+export function getNumberFormatter() {
     // https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/number/format_number.ts#L24
+    const hass = window.haNunjucks.hass;
     let language;
     switch (hass.locale.number_format) {
         case NumberFormat.comma_decimal:
@@ -45,7 +49,8 @@ export function getNumberFormatter(hass) {
     }
     return new Intl.NumberFormat(language);
 }
-export function number_translated(hass, value, precision) {
+export function number_translated(value, precision) {
+    const hass = window.haNunjucks.hass;
     value = Number(value);
     if (isNaN(value)) {
         return value;
@@ -58,8 +63,9 @@ export function number_translated(hass, value, precision) {
     }
     return window.haNunjucks.numberFormat.format(value);
 }
-export function date_translated(hass, value) {
+export function date_translated(value) {
     // https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/datetime/format_date.ts#L59
+    const hass = window.haNunjucks.hass;
     try {
         let date;
         if (typeof value === 'string') {
@@ -104,8 +110,9 @@ export function date_translated(hass, value) {
         return value;
     }
 }
-function useAmPm(hass) {
+function useAmPm() {
     // https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/datetime/use_am_pm.ts
+    const hass = window.haNunjucks.hass;
     if (hass.locale.time_format === TimeFormat.language ||
         hass.locale.time_format === TimeFormat.system) {
         const testLanguage = hass.locale.time_format === TimeFormat.language
@@ -116,21 +123,23 @@ function useAmPm(hass) {
     }
     return hass.locale.time_format === TimeFormat.am_pm;
 }
-function resolveTimeZone(hass) {
+function resolveTimeZone() {
     // https://github.com/home-assistant/frontend/blob/dev/src/common/datetime/resolve-time-zone.ts#L9
+    const hass = window.haNunjucks.hass;
     const intlTZ = Intl.DateTimeFormat?.().resolvedOptions?.().timeZone;
     const localTZ = intlTZ ?? 'UTC';
     return hass.locale.time_zone === TimeZone.local && intlTZ
         ? localTZ
         : hass.config.time_zone;
 }
-export function getTimeFormatter(hass) {
-    const AMPM = useAmPm(hass);
+export function getTimeFormatter() {
+    const hass = window.haNunjucks.hass;
+    const AMPM = useAmPm();
     const options = {
         hour: AMPM ? 'numeric' : '2-digit',
         minute: '2-digit',
         hourCycle: AMPM ? 'h12' : 'h23',
-        timeZone: resolveTimeZone(hass),
+        timeZone: resolveTimeZone(),
     };
     return new Intl.DateTimeFormat(hass.locale.language ?? hass.language, options);
 }
@@ -152,7 +161,8 @@ export function time_translated(value) {
         return value;
     }
 }
-export function datetime_translated(hass, value) {
+export function datetime_translated(value) {
+    const hass = window.haNunjucks.hass;
     try {
         let datetime;
         if (typeof value === 'string') {
@@ -164,7 +174,7 @@ export function datetime_translated(hass, value) {
         else {
             datetime = value.jsDate;
         }
-        return `${date_translated(hass, datetime)} at ${time_translated(datetime)}`;
+        return `${date_translated(datetime)} at ${time_translated(datetime)}`;
     }
     catch {
         return value;

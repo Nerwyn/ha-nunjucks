@@ -1,4 +1,5 @@
-export async function fetchEntityRegistry(hass) {
+export async function fetchEntityRegistry() {
+    const hass = window.haNunjucks.hass;
     const entities = await hass.connection.sendMessagePromise({
         type: 'config/entity_registry/list',
     });
@@ -17,7 +18,8 @@ export async function fetchEntityRegistry(hass) {
         configEntryId2EntityIds,
     };
 }
-export function is_hidden_entity(hass, entity_id) {
+export function is_hidden_entity(entity_id) {
+    const hass = window.haNunjucks.hass;
     try {
         return hass.entities[entity_id].hidden ?? false;
     }

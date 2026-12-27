@@ -1,5 +1,6 @@
 import { state_attr } from './states';
-export function device_entities(hass, device_id) {
+export function device_entities(device_id) {
+    const hass = window.haNunjucks.hass;
     try {
         const res = [];
         if (device_id) {
@@ -15,19 +16,21 @@ export function device_entities(hass, device_id) {
         return [];
     }
 }
-export function device_attr(hass, device_or_entity_id, attr_name) {
+export function device_attr(device_or_entity_id, attr_name) {
+    const hass = window.haNunjucks.hass;
     try {
         return (hass.devices[device_or_entity_id]?.[attr_name] ??
-            state_attr(hass, device_or_entity_id, attr_name));
+            state_attr(device_or_entity_id, attr_name));
     }
     catch {
         return undefined;
     }
 }
-export function is_device_attr(hass, device_or_entity_id, attr_name, attr_value) {
+export function is_device_attr(device_or_entity_id, attr_name, attr_value) {
+    const hass = window.haNunjucks.hass;
     try {
         if (attr_value != undefined) {
-            return (device_attr(hass, device_or_entity_id, attr_name) == attr_value);
+            return device_attr(device_or_entity_id, attr_name) == attr_value;
         }
         return false;
     }
@@ -35,7 +38,8 @@ export function is_device_attr(hass, device_or_entity_id, attr_name, attr_value)
         return false;
     }
 }
-export function device_id(hass, entity_id) {
+export function device_id(entity_id) {
+    const hass = window.haNunjucks.hass;
     try {
         if (entity_id) {
             if (hass.entities[entity_id]) {
@@ -43,8 +47,7 @@ export function device_id(hass, entity_id) {
             }
             for (const deviceId in hass.devices) {
                 const device = hass.devices[deviceId];
-                if (device.name == entity_id ||
-                    device.name_by_user == entity_id) {
+                if (device.name == entity_id || device.name_by_user == entity_id) {
                     return deviceId;
                 }
             }
@@ -55,7 +58,8 @@ export function device_id(hass, entity_id) {
         return undefined;
     }
 }
-export function device_name(hass, lookup_value) {
+export function device_name(lookup_value) {
+    const hass = window.haNunjucks.hass;
     try {
         if (hass.entities[lookup_value]) {
             lookup_value = hass.entities[lookup_value].device_id;

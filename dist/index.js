@@ -67,7 +67,7 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                     if (window.haNunjucks[registry].initialized) {
                         clearTimeout(window.haNunjucks[registry].timeout);
                         window.haNunjucks[registry].timeout = setTimeout(async () => {
-                            await window.haNunjucks[registry].fetchRegistry(hass);
+                            await window.haNunjucks[registry].fetchRegistry();
                             dispatchRegistryUpdatedEvent();
                         }, delay);
                     }
@@ -76,13 +76,13 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                 // Changes made while disconnected, such as during a restart, send no events
                 hass.connection.addEventListener('ready', () => refetchRegistry(0));
             }
-            subscribeConfigEntries(hass);
+            subscribeConfigEntries();
             // Number and datetime translators
-            window.haNunjucks.numberFormat = getNumberFormatter(hass);
+            window.haNunjucks.numberFormat = getNumberFormatter();
             window.haNunjucks.dateFormat = new Intl.DateTimeFormat(hass.language, {
                 dateStyle: 'long',
             });
-            window.haNunjucks.timeFormat = getTimeFormatter(hass);
+            window.haNunjucks.timeFormat = getTimeFormatter();
             window.haNunjucks.ordinalFormat = new Intl.PluralRules('en-US', // ha.hass.language, // Use english for proper numeric suffixes
             { type: 'ordinal' });
             console.info(`%c HA-NUNJUCKS v${packageInfo.version}`, 'color: white; font-weight: bold; background: darkgreen');

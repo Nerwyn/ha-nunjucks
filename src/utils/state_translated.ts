@@ -1,17 +1,13 @@
 import { date, datetime, time } from 'ts-py-datetime';
 import {
 	DateFormat,
-	HomeAssistant,
 	NumberFormat,
 	TimeFormat,
 	TimeZone,
 } from '../models/interfaces/hass';
 
-export function state_translated(
-	hass: HomeAssistant,
-	entity_id: string,
-	state?: string,
-) {
+export function state_translated(entity_id: string, state?: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return hass.formatEntityState(hass.states[entity_id], state);
 	} catch {
@@ -19,11 +15,8 @@ export function state_translated(
 	}
 }
 
-export function attr_name_translated(
-	hass: HomeAssistant,
-	entity_id: string,
-	attr_name: string,
-) {
+export function attr_name_translated(entity_id: string, attr_name: string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return hass.formatEntityAttributeName(hass.states[entity_id], attr_name);
 	} catch {
@@ -34,11 +27,11 @@ export function attr_name_translated(
 }
 
 export function attr_value_translated(
-	hass: HomeAssistant,
 	entity_id: string,
 	attr_name: string,
 	attr_value?: string,
 ) {
+	const hass = window.haNunjucks.hass;
 	try {
 		return hass.formatEntityAttributeValue(
 			hass.states[entity_id],
@@ -52,8 +45,9 @@ export function attr_value_translated(
 	}
 }
 
-export function getNumberFormatter(hass: HomeAssistant) {
+export function getNumberFormatter() {
 	// https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/number/format_number.ts#L24
+	const hass = window.haNunjucks.hass;
 	let language: string | string[];
 	switch (hass.locale.number_format) {
 		case NumberFormat.comma_decimal:
@@ -75,11 +69,8 @@ export function getNumberFormatter(hass: HomeAssistant) {
 	return new Intl.NumberFormat(language);
 }
 
-export function number_translated(
-	hass: HomeAssistant,
-	value: number,
-	precision?: number,
-) {
+export function number_translated(value: number, precision?: number) {
+	const hass = window.haNunjucks.hass;
 	value = Number(value);
 	if (isNaN(value)) {
 		return value;
@@ -93,11 +84,9 @@ export function number_translated(
 	return window.haNunjucks.numberFormat.format(value);
 }
 
-export function date_translated(
-	hass: HomeAssistant,
-	value: date | datetime | Date | string,
-) {
+export function date_translated(value: date | datetime | Date | string) {
 	// https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/datetime/format_date.ts#L59
+	const hass = window.haNunjucks.hass;
 	try {
 		let date: Date;
 		if (typeof value === 'string') {
@@ -147,8 +136,9 @@ export function date_translated(
 	}
 }
 
-function useAmPm(hass: HomeAssistant) {
+function useAmPm() {
 	// https://github.com/home-assistant/frontend/blob/52ac052baf139e94b7ed6891eb0beace7e2f47d3/src/common/datetime/use_am_pm.ts
+	const hass = window.haNunjucks.hass;
 	if (
 		hass.locale.time_format === TimeFormat.language ||
 		hass.locale.time_format === TimeFormat.system
@@ -166,8 +156,9 @@ function useAmPm(hass: HomeAssistant) {
 	return hass.locale.time_format === TimeFormat.am_pm;
 }
 
-function resolveTimeZone(hass: HomeAssistant) {
+function resolveTimeZone() {
 	// https://github.com/home-assistant/frontend/blob/dev/src/common/datetime/resolve-time-zone.ts#L9
+	const hass = window.haNunjucks.hass;
 	const intlTZ = Intl.DateTimeFormat?.().resolvedOptions?.().timeZone;
 	const localTZ = intlTZ ?? 'UTC';
 	return hass.locale.time_zone === TimeZone.local && intlTZ
@@ -175,13 +166,14 @@ function resolveTimeZone(hass: HomeAssistant) {
 		: hass.config.time_zone;
 }
 
-export function getTimeFormatter(hass: HomeAssistant) {
-	const AMPM = useAmPm(hass);
+export function getTimeFormatter() {
+	const hass = window.haNunjucks.hass;
+	const AMPM = useAmPm();
 	const options: Intl.DateTimeFormatOptions = {
 		hour: AMPM ? 'numeric' : '2-digit',
 		minute: '2-digit',
 		hourCycle: AMPM ? 'h12' : 'h23',
-		timeZone: resolveTimeZone(hass),
+		timeZone: resolveTimeZone(),
 	};
 	return new Intl.DateTimeFormat(
 		hass.locale.language ?? hass.language,
@@ -205,10 +197,8 @@ export function time_translated(value: time | datetime | Date | string) {
 	}
 }
 
-export function datetime_translated(
-	hass: HomeAssistant,
-	value: datetime | Date | string,
-) {
+export function datetime_translated(value: datetime | Date | string) {
+	const hass = window.haNunjucks.hass;
 	try {
 		let datetime: Date;
 		if (typeof value === 'string') {
@@ -218,7 +208,7 @@ export function datetime_translated(
 		} else {
 			datetime = value.jsDate;
 		}
-		return `${date_translated(hass, datetime)} at ${time_translated(datetime)}`;
+		return `${date_translated(datetime)} at ${time_translated(datetime)}`;
 	} catch {
 		return value;
 	}
