@@ -100,6 +100,57 @@ When the return type is expected to be a number, end users should cast these val
 
 ha-nunjucks creates one global object on the browser window, which contains an nunjucks environment used by all custom element instances that use ha-nunjucks. This prevents redundant re-initializing of ha-nunjucks across many custom elements and a significant initial page load speedup. If multiple different custom elements use ha-nunjucks, they will all use the same shared nunjucks environment which is initialized the first time one of them is loaded. ha-nunjucks will also check the version that is loaded, and overwrite it if one custom element has a new version than the currently loaded version.
 
+### Async Registries
+
+While ha-nunjucks is synchronous, some of the information it uses has to be asynchronously retrieved from the backend, and templates which required this data will return nothing for the first few render cycles. You can greatly reduce the effect of this by listening for the ha-nunjucks registry updated event and requesting render updates on your card when it fires.
+
+Assuming you are using [Lit](https://lit.dev/) to build your custom elements:
+
+```typescript
+import { LitElement } from 'lit';
+import { REGISTRY_UPDATED, renderTemplate } from 'ha-nunjucks';
+
+class MyComponent extends LitElement {
+  winAbort?: AbortController;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.winAbort = new AbortController();
+    window.addEventListener(REGISTRY_UPDATED, () => this.requestUpdate(), {
+      signal: this.winAbort.signal,
+    });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.winAbort?.abort();
+  }
+}
+```
+
+This way, your custom elements should update as soon as an async registry does. You may also want to implement [`shouldUpdate`](https://lit.dev/docs/v1/components/lifecycle/#shouldupdate) and render templates within it saved to class properties in order to compare rendered templates to their values from the previous render cycle to determine if you should trigger another render or not.
+
+```typescript
+import { css, html, LitElement, PropertyValues } from 'lit';
+
+class MyComponent extends LitElement {
+  ...
+  shouldUpdate(changedProperties: PropertyValues) {
+    if (changedProperties.has('hass') || changedProperties.size == 0) {
+      const icon = this.renderTemplate(this.config.icon);
+      const label = this.renderTemplate(this.config.label);
+
+      if (this.icon != icon || this.label != label) {
+        this.icon = icon;
+        this.label = label;
+        return true;
+      }
+    }
+    return false;
+  }
+}
+```
+
 ## Available Extensions
 
 All of the [Home Assistant template functions](https://www.home-assistant.io/template-functions/) have been implemented into this package. If there are newer functions that you use that are not currently supported or behave unexpectedly, please make a feature request or try adding it to the project yourself and create a pull request. Do note that some template extensions behave differently from their Home Assistant backend jinja2 counterparts due to differences between Python and JavaScript and language feature constraints.
