@@ -4,7 +4,7 @@ import { HassElement, HomeAssistant } from './models/interfaces/hass';
 
 import { addFilters } from './filters';
 import { addGlobals } from './globals';
-import { handleWhenReady } from './helpers';
+import { dispatchRegistryUpdatedEvent, handleWhenReady } from './helpers';
 import { IHaNunjucks } from './models/types';
 import { addTests } from './tests';
 import { subscribeConfigEntries } from './utils/config_entry';
@@ -82,12 +82,14 @@ if (
 							window.haNunjucks[registry].timeout = setTimeout(() => {
 								window.haNunjucks[registry].fetchRegistry(hass);
 							}, delay);
+							dispatchRegistryUpdatedEvent();
 						}
 					};
 					hass.connection.subscribeEvents(
 						() => refetchRegistry(500),
 						window.haNunjucks[registry].updateEvent,
 					);
+
 					// Changes made while disconnected, such as during a restart, send no events
 					hass.connection.addEventListener('ready', () => refetchRegistry(0));
 				}

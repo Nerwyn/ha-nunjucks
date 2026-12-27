@@ -44,3 +44,6 @@ export async function initRegistry(registry) {
 export function isEmpty(obj) {
     return !obj || !Object.keys(obj).length;
 }
+export function dispatchRegistryUpdatedEvent() {
+    window.dispatchEvent(new window.Event('ha-nunjucks-registry-updated'));
+}

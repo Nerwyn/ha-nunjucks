@@ -2,7 +2,7 @@ import nunjucks from 'nunjucks';
 import packageInfo from '../package.json';
 import { addFilters } from './filters';
 import { addGlobals } from './globals';
-import { handleWhenReady } from './helpers';
+import { dispatchRegistryUpdatedEvent, handleWhenReady } from './helpers';
 import { addTests } from './tests';
 import { subscribeConfigEntries } from './utils/config_entry';
 import { fetchEntityRegistry } from './utils/entities';
@@ -69,6 +69,7 @@ if (version(packageInfo.version).compare(window.haNunjucks.version || '0.0.0') >
                         window.haNunjucks[registry].timeout = setTimeout(() => {
                             window.haNunjucks[registry].fetchRegistry(hass);
                         }, delay);
+                        dispatchRegistryUpdatedEvent();
                     }
                 };
                 hass.connection.subscribeEvents(() => refetchRegistry(500), window.haNunjucks[registry].updateEvent);

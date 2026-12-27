@@ -1,4 +1,8 @@
-import { initRegistry, isEmpty } from '../helpers';
+import {
+	dispatchRegistryUpdatedEvent,
+	initRegistry,
+	isEmpty,
+} from '../helpers';
 import { HomeAssistant } from '../models/interfaces/hass';
 import {
 	ConfigEntry,
@@ -49,6 +53,8 @@ export async function subscribeConfigEntries(hass: HomeAssistant) {
 				entryId,
 				title2EntryId,
 			};
+
+			dispatchRegistryUpdatedEvent();
 		},
 		{
 			type: 'config_entries/subscribe',
