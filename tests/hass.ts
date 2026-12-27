@@ -1,4 +1,5 @@
 import { MessageBase } from 'home-assistant-js-websocket';
+import { REGISTRY_UPDATED } from '../src/helpers';
 import { HomeAssistant } from '../src/models/interfaces/hass';
 
 // Types of the messages sent with hass.connection.sendMessagePromise
@@ -7,7 +8,7 @@ export const sentMessages: string[] = [];
 export const initMessages: string[] = [];
 
 // Callbacks of the events hass.connection.subscribeEvents and hass.connection.addEventListener listen for
-export const eventCallbacks: Record<string, (() => void)[]> = {};
+export const eventCallbacks: Record<string, (() => Promise<void>)[]> = {};
 
 const emptyRegistries = {
 	labelRegistry: { labelId: {}, name2LabelId: {} },
@@ -21,6 +22,14 @@ export function resetRegistry(registry: keyof typeof emptyRegistries) {
 	Object.assign(window.haNunjucks[registry], {
 		initialized: false,
 		...emptyRegistries[registry],
+	});
+}
+
+export function waitForRegistryUpdatedEvent() {
+	return new Promise((resolve) => {
+		window.addEventListener(REGISTRY_UPDATED, (e) => resolve(e), {
+			once: true,
+		});
 	});
 }
 
@@ -257,7 +266,7 @@ export const hass: HomeAssistant = {
 		'06c14f4b7dd701890e596ebbe354aa97': {
 			area_id: 'bedroom',
 			configuration_url: null,
-			config_entries: ['792e847ea882139f4e940941fe51417e'],
+			config_entry_id: '792e847ea882139f4e940941fe51417e',
 			created_at: 0,
 			disabled_by: null,
 			entry_type: null,
@@ -279,7 +288,7 @@ export const hass: HomeAssistant = {
 		'1c81fa4a8d5d3bbc8a9fcf3b9b88b178': {
 			area_id: 'front_yard',
 			configuration_url: null,
-			config_entries: ['93277d23619a17d4e4e55ca7a7e3190f'],
+			config_entry_id: '93277d23619a17d4e4e55ca7a7e3190f',
 			created_at: 0,
 			disabled_by: null,
 			entry_type: null,
@@ -301,7 +310,7 @@ export const hass: HomeAssistant = {
 		e4831420557f6df04603fb0850e7850b: {
 			area_id: 'front_yard',
 			configuration_url: null,
-			config_entries: ['fbe6da823c94a9a04623c4d683b00167'],
+			config_entry_id: 'fbe6da823c94a9a04623c4d683b00167',
 			created_at: 0,
 			disabled_by: null,
 			entry_type: null,
@@ -633,10 +642,10 @@ export const hass: HomeAssistant = {
 			}
 			callback(updates as Result);
 		},
-		subscribeEvents: (callback: () => void, eventType: string) => {
+		subscribeEvents: (callback: () => Promise<void>, eventType: string) => {
 			(eventCallbacks[eventType] ??= []).push(callback);
 		},
-		addEventListener: (eventType: string, callback: () => void) => {
+		addEventListener: (eventType: string, callback: () => Promise<void>) => {
 			(eventCallbacks[eventType] ??= []).push(callback);
 		},
 	},

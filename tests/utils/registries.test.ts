@@ -7,13 +7,19 @@ import {
 	initMessages,
 	resetRegistry,
 	sentMessages,
+	waitForRegistryUpdatedEvent,
 } from '../hass';
 
 const wait = (ms?: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const sent = (message: string) =>
 	sentMessages.filter((type) => type == message).length;
-const emit = (event: string) =>
-	eventCallbacks[event].forEach((callback) => callback());
+const emit = async (event: string) => {
+	const promises = [];
+	for (const callback of eventCallbacks[event] || []) {
+		promises.push(callback());
+	}
+	await Promise.all(promises);
+};
 
 // The message that fetches each registry, the event that updates it, and the templates that need it
 const registries = {
@@ -61,9 +67,10 @@ describe('async registries', () => {
 			it(`should be fetched once when ${template} needs ${name}`, async () => {
 				resetRegistry(name);
 				const count = sent(registries[name].message);
+				const registryUpdated = waitForRegistryUpdatedEvent();
 				renderTemplate(hass, template);
 				renderTemplate(hass, template);
-				await wait();
+				await registryUpdated;
 				assert.equal(sent(registries[name].message), count + 1);
 			});
 		}
@@ -80,8 +87,9 @@ describe('async registries', () => {
 		await wait();
 		assert.equal(hass.connection.sendMessagePromise, send);
 
+		const registryUpdated = waitForRegistryUpdatedEvent();
 		assert.equal(renderTemplate(hass, '{{ labels() }}'), '');
-		await wait();
+		await registryUpdated;
 		assert.equal(
 			renderTemplate(hass, '{{ labels() }}'),
 			'ir,lighting,lounge_ceiling_fan,outside',
@@ -93,10 +101,9 @@ describe('async registries', () => {
 			const counts = names.map((name) => sent(registries[name].message));
 			for (const name of names) {
 				resetRegistry(name);
-				emit(registries[name].event);
+				await emit(registries[name].event);
 			}
-			emit('ready');
-			await wait(700);
+			await emit('ready');
 			assert.deepEqual(
 				names.map((name) => sent(registries[name].message)),
 				counts,
@@ -107,10 +114,11 @@ describe('async registries', () => {
 	describe('that a function has needed', () => {
 		beforeEach(async () => {
 			for (const name of names) {
+				const registryUpdated = waitForRegistryUpdatedEvent();
 				resetRegistry(name);
 				renderTemplate(hass, registries[name].templates[0]);
+				await registryUpdated;
 			}
-			await wait();
 		});
 
 		it('should be fetched once, after a delay, when it changes', async () => {
@@ -133,7 +141,7 @@ describe('async registries', () => {
 
 		it('should be fetched again when reconnecting', async () => {
 			const counts = names.map((name) => sent(registries[name].message));
-			emit('ready');
+			await emit('ready');
 			await wait();
 			assert.deepEqual(
 				names.map((name) => sent(registries[name].message)),

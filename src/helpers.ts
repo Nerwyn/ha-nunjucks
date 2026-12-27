@@ -48,6 +48,7 @@ export async function initRegistry(
 	config.initialized = true;
 	try {
 		await config.fetchRegistry(window.haNunjucks.hass);
+		dispatchRegistryUpdatedEvent();
 	} catch {
 		config.initialized = false;
 	}
@@ -61,6 +62,8 @@ export function isEmpty(obj?: object) {
 	return !obj || !Object.keys(obj).length;
 }
 
+export const REGISTRY_UPDATED = 'ha-nunjucks-registry-updated';
+
 export function dispatchRegistryUpdatedEvent() {
-	window.dispatchEvent(new window.Event('ha-nunjucks-registry-updated'));
+	window.dispatchEvent(new window.Event(REGISTRY_UPDATED));
 }

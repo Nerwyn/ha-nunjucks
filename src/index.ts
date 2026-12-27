@@ -79,10 +79,10 @@ if (
 					const refetchRegistry = (delay: number) => {
 						if (window.haNunjucks[registry].initialized) {
 							clearTimeout(window.haNunjucks[registry].timeout);
-							window.haNunjucks[registry].timeout = setTimeout(() => {
-								window.haNunjucks[registry].fetchRegistry(hass);
+							window.haNunjucks[registry].timeout = setTimeout(async () => {
+								await window.haNunjucks[registry].fetchRegistry(hass);
+								dispatchRegistryUpdatedEvent();
 							}, delay);
-							dispatchRegistryUpdatedEvent();
 						}
 					};
 					hass.connection.subscribeEvents(

@@ -1,7 +1,12 @@
 import assert from 'assert';
 import { renderTemplate } from '../../src';
 import { initRegistry } from '../../src/helpers';
-import { hass, resetRegistry, sentMessages } from '../hass';
+import {
+	hass,
+	resetRegistry,
+	sentMessages,
+	waitForRegistryUpdatedEvent,
+} from '../hass';
 
 const wait = () => new Promise((resolve) => setTimeout(resolve));
 const lists = () =>
@@ -41,61 +46,20 @@ describe('config_entry_id', () => {
 		});
 
 		it('should return the config entry of a device without config_entries', () => {
-			// Devices have a single config_entry_id, config_entries is deprecated and goes away in Home Assistant 2027.8
-			const device = hass.devices['1c81fa4a8d5d3bbc8a9fcf3b9b88b178'];
-			const newHass = {
-				...hass,
-				devices: {
-					...hass.devices,
-					[device.id]: {
-						...device,
-						config_entries: [],
-						config_entry_id: '93277d23619a17d4e4e55ca7a7e3190f',
-					},
-				},
-			};
 			assert.equal(
-				renderTemplate(
-					newHass,
-					'{{ config_entry_id("light.driveway_light_1") }}',
-				),
+				renderTemplate(hass, '{{ config_entry_id("light.driveway_light_1") }}'),
 				'93277d23619a17d4e4e55ca7a7e3190f',
 			);
 		});
 
 		it('should fetch it for an entity on a device of another integration', async () => {
-			const device = hass.devices['1c81fa4a8d5d3bbc8a9fcf3b9b88b178'];
-			const helperHass = {
-				...hass,
-				devices: {
-					...hass.devices,
-					[device.id]: {
-						...device,
-						config_entries: undefined!,
-						config_entry_id: '93277d23619a17d4e4e55ca7a7e3190f',
-					},
-				},
-				entities: {
-					...hass.entities,
-					'sensor.driveway_light_1_energy': {
-						entity_id: 'sensor.driveway_light_1_energy',
-						device_id: '1c81fa4a8d5d3bbc8a9fcf3b9b88b178',
-						labels: [],
-						platform: 'integration',
-					},
-				},
-			};
+			const registryUpdated = waitForRegistryUpdatedEvent();
 			const template =
 				'{{ config_entry_id("sensor.driveway_light_1_energy") }}';
-			assert.equal(renderTemplate(helperHass, template), '');
-			// Older Home Assistant, where the device only has config_entries
+			assert.equal(renderTemplate(hass, template), '');
+			await registryUpdated;
 			assert.equal(
-				renderTemplate({ ...helperHass, devices: hass.devices }, template),
-				'',
-			);
-			await wait();
-			assert.equal(
-				renderTemplate(helperHass, template),
+				renderTemplate(hass, template),
 				'4f5b4f0bd3e1a5f6e1c1d3c2b8a9e7d6',
 			);
 		});
