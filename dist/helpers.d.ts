@@ -20,5 +20,5 @@ export declare function initRegistry(registry: 'labelRegistry' | 'entityRegistry
  * @param {object} [obj] The object to check
  */
 export declare function isEmpty(obj?: object): boolean;
-export declare const REGISTRY_UPDATED = "ha-nunjucks-registry-updated";
+export declare const REGISTRY_UPDATED: "ha-nunjucks-registry-updated";
 export declare function dispatchRegistryUpdatedEvent(): void;

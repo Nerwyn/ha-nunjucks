@@ -132,7 +132,7 @@ describe('async registries', () => {
 				names.map((name) => sent(registries[name].message)),
 				counts,
 			);
-			await wait(700);
+			await wait(500);
 			assert.deepEqual(
 				names.map((name) => sent(registries[name].message)),
 				counts.map((count) => count + 1),

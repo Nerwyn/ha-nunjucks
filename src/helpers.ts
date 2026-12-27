@@ -62,7 +62,7 @@ export function isEmpty(obj?: object) {
 	return !obj || !Object.keys(obj).length;
 }
 
-export const REGISTRY_UPDATED = 'ha-nunjucks-registry-updated';
+export const REGISTRY_UPDATED = 'ha-nunjucks-registry-updated' as const;
 
 export function dispatchRegistryUpdatedEvent() {
 	window.dispatchEvent(new window.Event(REGISTRY_UPDATED));

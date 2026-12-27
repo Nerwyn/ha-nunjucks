@@ -14,3 +14,4 @@ export declare function renderTemplate(hass: HomeAssistant, str: string, context
  * @returns if the input is a string that contains a template
  */
 export declare function hasTemplate(str: any): boolean;
+export { REGISTRY_UPDATED } from './helpers';

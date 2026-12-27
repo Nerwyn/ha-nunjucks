@@ -189,3 +189,5 @@ const hasTemplateRegex = /{{.*?}}|{%.*?%}/;
 export function hasTemplate(str: any) {
 	return hasTemplateRegex.test(str);
 }
+
+export { REGISTRY_UPDATED } from './helpers';
